@@ -1,39 +1,26 @@
 /**
- * OSM Service: Handles loading and processing of OpenStreetMap geospatial data
- * Supports Aditya Surampalem College campus and Kakinada datasets
+ * OSM Service: Unified Data Loader for Aditya University & Kakinada Region
  */
 
 import { MAP_CONFIG } from '../config/mapConfig.js';
 
-let currentAOI = 'aditya'; // Default to Aditya Surampalem campus
-
-export function getActiveAOI() {
-  return currentAOI;
-}
-
-export function setActiveAOI(aoiKey) {
-  currentAOI = aoiKey;
-}
-
-export async function loadActiveBuildings(onProgress) {
-  const config = MAP_CONFIG.aoi[currentAOI] || MAP_CONFIG.aoi.aditya;
-  if (onProgress) onProgress({ status: 'loading', message: `Loading 3D buildings for ${config.name}...` });
+export async function loadUnifiedBuildings(onProgress) {
+  if (onProgress) onProgress({ status: 'loading', message: 'Loading 1,336 3D building extrusions (Aditya + Kakinada)...' });
   try {
-    const res = await fetch(config.dataPaths.buildings);
-    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load buildings GeoJSON`);
+    const res = await fetch(MAP_CONFIG.aoi.dataPaths.buildings);
+    if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load unified buildings GeoJSON`);
     const data = await res.json();
     if (onProgress) onProgress({ status: 'done', count: data.features.length, message: `Loaded ${data.features.length} 3D structures` });
     return data;
   } catch (err) {
-    console.error('Error loading buildings GeoJSON:', err);
+    console.error('Error loading unified buildings:', err);
     throw err;
   }
 }
 
-export async function loadActiveRoads() {
-  const config = MAP_CONFIG.aoi[currentAOI] || MAP_CONFIG.aoi.aditya;
+export async function loadUnifiedRoads() {
   try {
-    const res = await fetch(config.dataPaths.roads);
+    const res = await fetch(MAP_CONFIG.aoi.dataPaths.roads);
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load roads`);
     return await res.json();
   } catch (err) {
@@ -42,23 +29,9 @@ export async function loadActiveRoads() {
   }
 }
 
-export async function loadActiveAmenities() {
-  const config = MAP_CONFIG.aoi[currentAOI] || MAP_CONFIG.aoi.aditya;
-  if (!config.dataPaths.amenities) return { type: 'FeatureCollection', features: [] };
+export async function loadWaterBodies() {
   try {
-    const res = await fetch(config.dataPaths.amenities);
-    if (res.ok) return await res.json();
-  } catch (err) {
-    console.warn('Amenities dataset unavailable:', err.message);
-  }
-  return { type: 'FeatureCollection', features: [] };
-}
-
-export async function loadActiveWater() {
-  const config = MAP_CONFIG.aoi[currentAOI] || MAP_CONFIG.aoi.aditya;
-  if (!config.dataPaths.water) return { type: 'FeatureCollection', features: [] };
-  try {
-    const res = await fetch(config.dataPaths.water);
+    const res = await fetch(MAP_CONFIG.aoi.dataPaths.water);
     if (res.ok) return await res.json();
   } catch (err) {
     console.warn('Water bodies unavailable:', err.message);

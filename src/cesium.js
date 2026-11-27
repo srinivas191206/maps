@@ -40,7 +40,7 @@ export async function initCesiumViewer(containerId, onCoordUpdate) {
   await setupTerrain(viewer);
 
   // Set initial camera to Aditya Surampalem 3D Campus view
-  const campus = MAP_CONFIG.camera.campusView;
+  const campus = MAP_CONFIG.camera.adityaCampus;
   viewer.camera.setView({
     destination: Cesium.Cartesian3.fromDegrees(campus.longitude, campus.latitude, campus.height),
     orientation: {

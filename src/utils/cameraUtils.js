@@ -4,9 +4,9 @@ import { MAP_CONFIG } from '../config/mapConfig.js';
 let isOrbiting = false;
 let orbitRemoveListener = null;
 
-export function flyToCampusView(viewer, duration = 2.2) {
+export function flyToAdityaCampus(viewer, duration = 2.0) {
   stopOrbit(viewer);
-  const cfg = MAP_CONFIG.camera.campusView;
+  const cfg = MAP_CONFIG.camera.adityaCampus;
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(cfg.longitude, cfg.latitude, cfg.height),
     orientation: {
@@ -18,9 +18,9 @@ export function flyToCampusView(viewer, duration = 2.2) {
   });
 }
 
-export function flyToCityView(viewer, duration = 2.5) {
+export function flyToRegionalCorridor(viewer, duration = 2.2) {
   stopOrbit(viewer);
-  const cfg = MAP_CONFIG.aoi.kakinada.camera;
+  const cfg = MAP_CONFIG.camera.regionalCorridor;
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(cfg.longitude, cfg.latitude, cfg.height),
     orientation: {
@@ -32,7 +32,21 @@ export function flyToCityView(viewer, duration = 2.5) {
   });
 }
 
-export function flyToGlobeView(viewer, duration = 3.0) {
+export function flyToKakinadaCity(viewer, duration = 2.2) {
+  stopOrbit(viewer);
+  const cfg = MAP_CONFIG.camera.kakinadaCity;
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(cfg.longitude, cfg.latitude, cfg.height),
+    orientation: {
+      heading: Cesium.Math.toRadians(cfg.heading),
+      pitch: Cesium.Math.toRadians(cfg.pitch),
+      roll: Cesium.Math.toRadians(cfg.roll)
+    },
+    duration
+  });
+}
+
+export function flyToGlobeView(viewer, duration = 2.8) {
   stopOrbit(viewer);
   const cfg = MAP_CONFIG.camera.globeView;
   viewer.camera.flyTo({
@@ -52,7 +66,7 @@ export function flyToTarget(viewer, longitude, latitude, altitude = 500, duratio
     destination: Cesium.Cartesian3.fromDegrees(longitude, latitude, altitude),
     orientation: {
       heading: viewer.camera.heading,
-      pitch: Cesium.Math.toRadians(-38.0),
+      pitch: Cesium.Math.toRadians(-40.0),
       roll: 0.0
     },
     duration
@@ -75,7 +89,7 @@ export function startOrbit(viewer) {
   if (isOrbiting) return;
   isOrbiting = true;
 
-  const rotateSpeed = 0.0018;
+  const rotateSpeed = 0.0016;
   const onTick = () => {
     if (!isOrbiting) return;
     viewer.camera.rotate(Cesium.Cartesian3.UNIT_Z, rotateSpeed);
@@ -90,10 +104,6 @@ export function stopOrbit(viewer) {
     orbitRemoveListener = null;
   }
   isOrbiting = false;
-}
-
-export function getIsOrbiting() {
-  return isOrbiting;
 }
 
 export function zoomIn(viewer) {

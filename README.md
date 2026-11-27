@@ -1,8 +1,22 @@
-# HERO 3D GIS Explorer - Kakinada
+# HERO 3D GIS Explorer - Aditya University & Kakinada Regional Twin
 
-A standalone, high-performance 3D Geographic Information System (GIS) application centered on **Kakinada, Andhra Pradesh, India**, built with **CesiumJS**, **Vite**, **Vanilla JavaScript**, and **OpenStreetMap** data.
+A standalone, high-performance 3D Geographic Information System (GIS) application combining **Aditya University (Surampalem)** and **Kakinada City, Andhra Pradesh, India** into a single seamless 3D geospatial environment built with **CesiumJS**, **Vite**, **Vanilla JavaScript**, and **OpenStreetMap** data.
 
-This application serves as an experimental 3D spatial foundation for the disaster management command-center project **HERO**, featuring 3D building extrusions, coastal terrain, satellite imagery, 2D parcel context analysis, real-time geocoding, and disaster-readiness layer architecture.
+This application serves as an experimental 3D spatial foundation for the disaster management command-center project **HERO**, featuring 1,336 3D building extrusions, regional highways (including the ADB 4-lane Highway corridor), South Central Railway mainline and branch lines, major railway stations, APSRTC bus terminals, and emergency hospital care facilities.
+
+---
+
+## 1. Unified Geographic Scope
+
+The application unifies the full regional corridor across East Godavari / Kakinada District:
+- **Aditya University Campus (Surampalem)**: 40 distinct educational bhavans, research institutes, laboratory blocks, hostel residence towers, and campus infrastructure (Cotton Bhavan, Hanuman Temple, Technical Hub, Petroleum Technology, Aditya University Admin Tower, Aditya Polytechnic, Aditya Pharmacy, Newton Bhavan, James Watt Bhavan, Ramanujan Bhavan, K.L. Rao Bhavan, Ratan Tata Bhavan, Polavaram Project Model Pavilion, Aditya Bridge Complex, Hostel Quarters).
+- **ADB 4-Lane Highway Corridor**: High-speed connector linking Surampalem -> Peddapuram -> Samalkot -> Kakinada City.
+- **South Central Railway Network**: Howrah-Chennai trunk mainline and Samalkot-Kakinada branch line.
+- **Transit & Emergency Stations**:
+  - Railway Stations: Samalkot Junction (SLO), Kakinada Town (CCT), Kakinada Port (COA), Peddapuram Station.
+  - Bus Stations: Kakinada APSRTC Central Bus Complex, Aditya Campus Bus Fleet Terminal, Samalkot Bus Stand, Peddapuram Bus Station.
+  - Hospitals: Government General Hospital (GGH) Kakinada, Apollo Hospital, Medicover Hospital, Inodaya Hospital, Aditya Campus Emergency Health Center.
+- **Kakinada City & Deep Water Port**: 1,296 urban buildings, coastal waterways, canals, and docks.
 
 ---
 

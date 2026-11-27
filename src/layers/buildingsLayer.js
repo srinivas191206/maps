@@ -22,60 +22,59 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
     viewer.dataSources.remove(labelsDataSource, true);
   }
 
-  buildingsDataSource = new Cesium.CustomDataSource('3d-buildings');
-  labelsDataSource = new Cesium.CustomDataSource('building-3d-labels');
+  buildingsDataSource = new Cesium.CustomDataSource('unified-3d-buildings');
+  labelsDataSource = new Cesium.CustomDataSource('prominent-building-labels');
   buildingEntitiesMap.clear();
 
   const features = geojsonData.features || [];
-  console.log(`Processing ${features.length} building footprints for 3D extrusion...`);
+  console.log(`Processing ${features.length} 3D building footprints...`);
 
   features.forEach((feature, index) => {
     if (!feature.geometry || feature.geometry.type !== 'Polygon') return;
     const ring = feature.geometry.coordinates[0];
     if (!ring || ring.length < 3) return;
 
-    // Flatten coordinates for Cartesian3.fromDegreesArray
     const flatCoords = [];
     for (const pt of ring) {
       flatCoords.push(pt[0], pt[1]);
     }
 
     const props = feature.properties || {};
-    const height = typeof props.height === 'number' && props.height > 0 ? props.height : 15.0;
-    const centroid = calculatePolygonCentroid(feature.geometry.coordinates);
+    const height = typeof props.height === 'number' && props.height > 0 ? props.height : 12.0;
+    const centroid = props.centroid || calculatePolygonCentroid(feature.geometry.coordinates);
     const area = calculatePolygonArea(ring);
-    const isProminentBhavan = props.name && (
-      props.name.includes('Bhavan') || 
-      props.name.includes('Block') || 
-      props.name.includes('Hostel') || 
-      props.name.includes('College')
-    );
 
-    // Architectural styling based on Bhavan type
-    let baseColorHex = '#f8fafc'; // Crisp bright architectural white
-    let outlineColorHex = '#38bdf8'; // Glowing cyan contour
+    // Architectural styling based on building role
+    let baseColorHex = '#f1f5f9'; // crisp architectural white
+    let outlineColorHex = '#38bdf8'; // glowing cyan edge
 
-    if (props.name && props.name.includes('Cotton')) {
-      baseColorHex = '#fef08a'; // Iconic golden sandstone admin facade
+    const name = props.name || '';
+    if (name.includes('Cotton')) {
+      baseColorHex = '#fef08a'; // iconic golden/sandstone admin facade
       outlineColorHex = '#eab308';
-    } else if (props.name && (props.name.includes('Newton') || props.name.includes('James'))) {
-      baseColorHex = '#e0f2fe'; // High-tech engineering ice white
-      outlineColorHex = '#0284c7';
-    } else if (props.name && props.name.includes('Hostel')) {
-      baseColorHex = '#ffedd5'; // Residential peach/warm
+    } else if (name.includes('Hanuman')) {
+      baseColorHex = '#fed7aa'; // temple saffron/sandstone
       outlineColorHex = '#f97316';
-    } else if (props.name && props.name.includes('Block')) {
-      baseColorHex = '#f1f5f9';
-      outlineColorHex = '#64748b';
+    } else if (name.includes('Technical Hub') || name.includes('T-Hub')) {
+      baseColorHex = '#bae6fd'; // tech hub high-tech cyan
+      outlineColorHex = '#0284c7';
+    } else if (name.includes('Newton') || name.includes('James') || name.includes('Petroleum')) {
+      baseColorHex = '#e0f2fe'; // engineering ice white
+      outlineColorHex = '#0ea5e9';
+    } else if (name.includes('Hostel')) {
+      baseColorHex = '#fed7aa'; // residential warm peach
+      outlineColorHex = '#ea580c';
+    } else if (name.includes('Pharmacy') || name.includes('Hospital') || name.includes('Health')) {
+      baseColorHex = '#fecdd3'; // health/pharmacy soft rose
+      outlineColorHex = '#f43f5e';
     }
 
     const baseColor = Cesium.Color.fromCssColorString(baseColorHex).withAlpha(0.92);
     const outlineColor = Cesium.Color.fromCssColorString(outlineColorHex).withAlpha(0.95);
 
-    // Note: Do NOT use classificationType on extruded polygons, so Cesium renders true 3D vertical walls!
     const entity = buildingsDataSource.entities.add({
       id: `building-${props.id || index}`,
-      name: props.name || 'Campus Building',
+      name: props.name || 'Building',
       polygon: {
         hierarchy: Cesium.Cartesian3.fromDegreesArray(flatCoords),
         extrudedHeight: isExtruded ? height : 0,
@@ -89,12 +88,13 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
       },
       properties: new Cesium.PropertyBag({
         id: props.id || index,
-        name: props.name || 'Campus Building',
+        name: props.name || 'Building',
+        zone: props.zone || 'Kakinada District',
         buildingType: props.building || 'academic',
         height: height,
         heightSource: props.height_source || 'architectural_model',
         levels: props.levels || Math.max(1, Math.round(height / 3.5)),
-        description: props.description || 'Educational Block',
+        description: props.description || 'Institutional Structure',
         centroid: centroid,
         area: area,
         ringCoordinates: ring,
@@ -104,8 +104,25 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
 
     buildingEntitiesMap.set(entity.id, entity);
 
-    // Add 3D Floating Name Badge above prominent campus Bhavans
-    if (isProminentBhavan) {
+    // Floating 3D label badge for prominent landmarks/Bhavans
+    const isProminent = props.name && (
+      props.name.includes('Bhavan') ||
+      props.name.includes('Temple') ||
+      props.name.includes('Technical Hub') ||
+      props.name.includes('Petroleum') ||
+      props.name.includes('Aditya University') ||
+      props.name.includes('Polytechnic') ||
+      props.name.includes('Pharmacy') ||
+      props.name.includes('MANGO') ||
+      props.name.includes('Polavaram') ||
+      props.name.includes('Bridge') ||
+      props.name.includes('Hostel') ||
+      props.name.includes('Collectorate') ||
+      props.name.includes('JNTU') ||
+      props.name.includes('Port')
+    );
+
+    if (isProminent) {
       labelsDataSource.entities.add({
         id: `label-${props.id || index}`,
         position: Cesium.Cartesian3.fromDegrees(centroid[0], centroid[1], height + 10.0),
@@ -124,10 +141,10 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
           outlineColor: Cesium.Color.fromCssColorString('#090d16'),
           outlineWidth: 3.5,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
-          pixelOffset: new Cesium.Cartesian2(0, -14),
+          pixelOffset: new Cesium.Cartesian2(0, -12),
           backgroundColor: Cesium.Color.fromCssColorString('#0f172a').withAlpha(0.85),
           showBackground: true,
-          backgroundPadding: new Cesium.Cartesian2(7, 4),
+          backgroundPadding: new Cesium.Cartesian2(6, 4),
           distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3000)
         }
       });
@@ -187,13 +204,14 @@ export function selectBuilding(entity) {
   const rawProps = selectedEntity.properties;
   const buildingData = {
     id: rawProps.id ? rawProps.id.getValue() : selectedEntity.id,
-    name: rawProps.name ? rawProps.name.getValue() : 'Campus Building',
+    name: rawProps.name ? rawProps.name.getValue() : 'Building',
+    zone: rawProps.zone ? rawProps.zone.getValue() : 'Kakinada District',
     buildingType: rawProps.buildingType ? rawProps.buildingType.getValue() : 'academic',
-    height: rawProps.height ? rawProps.height.getValue() : 15.0,
+    height: rawProps.height ? rawProps.height.getValue() : 12.0,
     heightSource: rawProps.heightSource ? rawProps.heightSource.getValue() : 'architectural_model',
-    levels: rawProps.levels ? rawProps.levels.getValue() : 4,
+    levels: rawProps.levels ? rawProps.levels.getValue() : 3,
     description: rawProps.description ? rawProps.description.getValue() : '',
-    centroid: rawProps.centroid ? rawProps.centroid.getValue() : [82.0672, 17.0910],
+    centroid: rawProps.centroid ? rawProps.centroid.getValue() : [82.0675, 17.0910],
     area: rawProps.area ? rawProps.area.getValue() : 0,
     ringCoordinates: rawProps.ringCoordinates ? rawProps.ringCoordinates.getValue() : [],
     tags: rawProps.tags ? rawProps.tags.getValue() : {}

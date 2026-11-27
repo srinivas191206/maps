@@ -1,20 +1,19 @@
 /**
- * Geocoding Service: Provides fast landmark lookup and Nominatim search
- * Prioritizes Aditya Surampalem College campus Bhavans and Kakinada locations
+ * Geocoding Service: Search unified directory across Aditya Campus & Kakinada Region
  */
 
-let cachedCampusLandmarks = null;
+let cachedLandmarks = null;
 
-export async function loadCampusLandmarks() {
-  if (cachedCampusLandmarks) return cachedCampusLandmarks;
+export async function loadUnifiedLandmarks() {
+  if (cachedLandmarks) return cachedLandmarks;
   try {
-    const res = await fetch('/data/aditya_landmarks.json');
+    const res = await fetch('/data/unified_landmarks.json');
     if (res.ok) {
-      cachedCampusLandmarks = await res.json();
-      return cachedCampusLandmarks;
+      cachedLandmarks = await res.json();
+      return cachedLandmarks;
     }
   } catch (err) {
-    console.warn('Could not load campus landmarks:', err.message);
+    console.warn('Could not load unified landmarks:', err.message);
   }
   return [];
 }
@@ -23,10 +22,10 @@ export async function searchLocations(query) {
   if (!query || query.trim().length < 2) return [];
 
   const q = query.trim().toLowerCase();
-  const campusLandmarks = await loadCampusLandmarks();
+  const landmarks = await loadUnifiedLandmarks();
   
-  // 1. Fast match for Aditya campus Bhavans, Labs & Blocks
-  const campusMatches = campusLandmarks.filter(item => {
+  // 1. Instant match across all Bhavans, Stations, Hospitals, Bus Stands & Landmarks
+  const matches = landmarks.filter(item => {
     return (
       item.name.toLowerCase().includes(q) ||
       (item.category && item.category.toLowerCase().includes(q)) ||
@@ -38,17 +37,17 @@ export async function searchLocations(query) {
     description: item.description,
     latitude: item.latitude,
     longitude: item.longitude,
-    source: 'Aditya Surampalem Campus'
+    source: item.category.includes('Aditya') ? 'Aditya Surampalem' : 'Regional Facility'
   }));
 
-  if (campusMatches.length > 0) {
-    return campusMatches;
+  if (matches.length > 0) {
+    return matches;
   }
 
-  // 2. Fallback to OpenStreetMap Nominatim with viewbox bounded to Surampalem & Kakinada
+  // 2. Fallback to OpenStreetMap Nominatim for any specific address in the district
   try {
-    const viewbox = '82.04,17.07,82.28,17.12';
-    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' Aditya Surampalem')}&viewbox=${viewbox}&bounded=0&limit=5`;
+    const viewbox = '82.04,16.90,82.35,17.15';
+    const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(query + ' Kakinada')}&viewbox=${viewbox}&bounded=0&limit=5`;
     
     const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
     if (res.ok) {
@@ -66,5 +65,5 @@ export async function searchLocations(query) {
     console.warn('Nominatim search query throttled:', err.message);
   }
 
-  return campusMatches;
+  return matches;
 }

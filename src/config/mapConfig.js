@@ -1,76 +1,57 @@
 /**
  * HERO 3D GIS - Map Configuration
- * Focus: Aditya Educational Institutions, Surampalem & Kakinada
+ * Unified: Aditya Educational Institutions (Surampalem) & Kakinada City Corridor
  */
 
 export const MAP_CONFIG = {
   appName: "HERO 3D GIS",
   subtitle: "Aditya University & Kakinada Command Center",
   aoi: {
-    // Default active AOI: Aditya Surampalem Campus
-    aditya: {
-      id: "aditya",
-      name: "Aditya Educational Institutions, Surampalem",
-      location: "Surampalem, Gandepalli Mandal, AP",
-      center: {
-        latitude: 17.0910,
-        longitude: 82.0672,
-        height: 620.0
-      },
-      camera: {
-        longitude: 82.0670,
-        latitude: 17.0825, // looking from the South-SouthWest towards Cotton Bhavan and Newton Bhavan
-        height: 720.0,
-        heading: 358.0,    // looking North across the campus
-        pitch: -32.0,      // crisp oblique 3D view
-        roll: 0.0
-      },
-      crs: "EPSG:4326 (WGS 84)",
-      dataPaths: {
-        buildings: "/data/aditya_buildings.geojson",
-        roads: "/data/aditya_roads.geojson",
-        amenities: "/data/aditya_amenities.geojson",
-        landmarks: "/data/aditya_landmarks.json"
-      }
+    name: "Aditya University & Kakinada City Corridor",
+    district: "Kakinada District, Andhra Pradesh",
+    country: "India",
+    center: {
+      latitude: 17.0450,
+      longitude: 82.1550,
+      height: 3500.0
     },
-    // Regional Kakinada City Corridor
-    kakinada: {
-      id: "kakinada",
-      name: "Kakinada Urban Corridor, Andhra Pradesh",
-      location: "Kakinada District, AP",
-      center: {
-        latitude: 16.9891,
-        longitude: 82.2475,
-        height: 1400.0
-      },
-      camera: {
-        longitude: 82.2450,
-        latitude: 16.9740,
-        height: 1400.0,
-        heading: 8.0,
-        pitch: -38.0,
-        roll: 0.0
-      },
-      crs: "EPSG:4326 (WGS 84)",
-      dataPaths: {
-        buildings: "/data/kakinada_buildings_fallback.geojson",
-        roads: "/data/kakinada_roads.geojson",
-        water: "/data/kakinada_water.geojson",
-        landmarks: "/data/kakinada_landmarks.json"
-      }
+    crs: "EPSG:4326 (WGS 84)",
+    dataPaths: {
+      buildings: "/data/unified_buildings.geojson",
+      roads: "/data/unified_roads.geojson",
+      water: "/data/kakinada_water.geojson",
+      landmarks: "/data/unified_landmarks.json"
     }
   },
   camera: {
-    // Initial camera: Aditya Surampalem 3D Campus Oblique View
-    campusView: {
+    // 1. Aditya Surampalem Campus (Default initial oblique view)
+    adityaCampus: {
       longitude: 82.0675,
-      latitude: 17.0845,
+      latitude: 17.0830,
       height: 850.0,
-      heading: 2.0,
-      pitch: -52.0,
+      heading: 2.0,     // looking North across Cotton Bhavan, Newton, T-Hub
+      pitch: -42.0,     // elevated oblique perspective
       roll: 0.0
     },
-    // Full 3D Earth Globe view (Image 3 reference match)
+    // 2. Regional Corridor (Showing ADB Highway connecting Surampalem -> Samalkot -> Kakinada)
+    regionalCorridor: {
+      longitude: 82.1550,
+      latitude: 16.9750,
+      height: 16000.0,
+      heading: 350.0,
+      pitch: -45.0,
+      roll: 0.0
+    },
+    // 3. Kakinada City & Deep Water Port
+    kakinadaCity: {
+      longitude: 82.2450,
+      latitude: 16.9740,
+      height: 1800.0,
+      heading: 8.0,
+      pitch: -38.0,
+      roll: 0.0
+    },
+    // 4. High-altitude 3D Globe in Space (Image 3 reference match)
     globeView: {
       longitude: 80.0,
       latitude: 18.0,
@@ -98,7 +79,7 @@ export const MAP_CONFIG = {
     }
   },
   buildingStyle: {
-    defaultColor: "#f0f6fc",
+    defaultColor: "#f8fafc",
     defaultAlpha: 0.92,
     outlineColor: "#38bdf8",
     outlineWidth: 2.0,
