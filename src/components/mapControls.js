@@ -1,136 +1,111 @@
 /**
- * Map Interaction Controls
- * Bottom floating controls inspired by the reference GIS interface:
- * [Orbit] [Reset view] [Globe 3D] [Back to city] [2D / 3D GIS] [Tilt] [+/-]
+ * Map Controls Component
+ * Floating controls bar at the bottom center matching reference images:
+ * - Orbit
+ * - Reset view
+ * - Globe 3D (Full Earth in space)
+ * - Campus View (Aditya Surampalem)
+ * - 2D / 3D GIS toggle
+ * - Tilt
+ * - Zoom Controls
  */
 
-import { 
-  flyToCityView, 
-  flyToGlobeView, 
-  toggleOrbit, 
-  zoomIn, 
-  zoomOut, 
-  tiltView, 
-  toggle2D3D,
-  getIsOrbiting 
-} from '../utils/cameraUtils.js';
-
-let is2DMode = false;
-let viewerInstance = null;
-
-export function initMapControls(containerEl, viewer) {
-  viewerInstance = viewer;
-
+export function initMapControls(containerEl, actions) {
   containerEl.innerHTML = `
-    <div class="bottom-controls-bar">
-      <button id="ctrl-orbit" class="gis-btn" title="Toggle automatic 360° camera orbit">
-        <span class="btn-icon">↻</span>
-        <span class="btn-text">Orbit</span>
+    <div class="floating-controls-bar">
+      <button class="gis-btn" id="btn-orbit" title="Orbit camera 360° around campus">
+        <span class="btn-icon">⟳</span> Orbit
       </button>
 
-      <button id="ctrl-reset" class="gis-btn" title="Reset camera to default oblique Kakinada view">
-        <span class="btn-icon">⌖</span>
-        <span class="btn-text">Reset view</span>
+      <button class="gis-btn" id="btn-reset" title="Reset to default oblique perspective">
+        <span class="btn-icon">↺</span> Reset view
       </button>
 
-      <button id="ctrl-globe" class="gis-btn" title="Fly out to full 3D Earth Globe in space">
-        <span class="btn-icon">🌐</span>
-        <span class="btn-text">Globe 3D</span>
+      <button class="gis-btn highlight-btn" id="btn-globe" title="Fly out to full 3D Earth Globe view">
+        <span class="btn-icon">🌍</span> Globe 3D
       </button>
 
-      <button id="ctrl-city" class="gis-btn" title="Fly down to Kakinada City">
-        <span class="btn-icon">🏙</span>
-        <span class="btn-text">Back to city</span>
+      <button class="gis-btn" id="btn-back-campus" title="Fly directly to Aditya Campus Center">
+        <span class="btn-icon">🎓</span> Campus View
       </button>
 
-      <button id="ctrl-2d3d" class="gis-btn" title="Toggle between 3D Globe and 2D Orthographic Map">
-        <span class="btn-icon">◬</span>
-        <span class="btn-text" id="label-2d3d">2D GIS</span>
+      <button class="gis-btn" id="btn-toggle-2d" title="Switch between 3D Globe and 2D GIS view">
+        <span class="btn-icon">◱</span> <span id="label-mode-2d">2D GIS</span>
       </button>
 
-      <button id="ctrl-tilt" class="gis-btn" title="Adjust camera tilt / oblique angle">
-        <span class="btn-icon">◢</span>
-        <span class="btn-text">Tilt</span>
+      <button class="gis-btn" id="btn-tilt" title="Tilt camera angle">
+        <span class="btn-icon">∡</span> Tilt
       </button>
 
-      <div class="zoom-btn-group">
-        <button id="ctrl-zoom-in" class="gis-btn zoom-btn" title="Zoom In">+</button>
-        <button id="ctrl-zoom-out" class="gis-btn zoom-btn" title="Zoom Out">−</button>
-      </div>
+      <div class="control-divider"></div>
 
-      <button id="ctrl-fullscreen" class="gis-btn" title="Toggle Fullscreen Mode">
-        <span class="btn-icon">⛶</span>
+      <button class="gis-btn icon-only" id="btn-zoom-in" title="Zoom in">
+        <span>+</span>
+      </button>
+      <button class="gis-btn icon-only" id="btn-zoom-out" title="Zoom out">
+        <span>−</span>
       </button>
     </div>
   `;
 
-  const orbitBtn = document.getElementById('ctrl-orbit');
-  const resetBtn = document.getElementById('ctrl-reset');
-  const globeBtn = document.getElementById('ctrl-globe');
-  const cityBtn = document.getElementById('ctrl-city');
-  const toggle2dBtn = document.getElementById('ctrl-2d3d');
-  const tiltBtn = document.getElementById('ctrl-tilt');
-  const zoomInBtn = document.getElementById('ctrl-zoom-in');
-  const zoomOutBtn = document.getElementById('ctrl-zoom-out');
-  const fullscreenBtn = document.getElementById('ctrl-fullscreen');
-  const label2d3d = document.getElementById('label-2d3d');
+  let is2DMode = false;
+  let isOrbitActive = false;
 
-  orbitBtn.addEventListener('click', () => {
-    const orbiting = toggleOrbit(viewerInstance, (state) => {
-      if (state) {
-        orbitBtn.classList.add('active');
-      } else {
-        orbitBtn.classList.remove('active');
-      }
+  const btnOrbit = document.getElementById('btn-orbit');
+  const btnReset = document.getElementById('btn-reset');
+  const btnGlobe = document.getElementById('btn-globe');
+  const btnBackCampus = document.getElementById('btn-back-campus');
+  const btn2D = document.getElementById('btn-toggle-2d');
+  const labelMode2D = document.getElementById('label-mode-2d');
+  const btnTilt = document.getElementById('btn-tilt');
+  const btnZoomIn = document.getElementById('btn-zoom-in');
+  const btnZoomOut = document.getElementById('btn-zoom-out');
+
+  btnOrbit?.addEventListener('click', () => {
+    isOrbitActive = !isOrbitActive;
+    if (isOrbitActive) {
+      btnOrbit.classList.add('active');
+    } else {
+      btnOrbit.classList.remove('active');
+    }
+    actions.onToggleOrbit(isOrbitActive, (active) => {
+      isOrbitActive = active;
+      if (active) btnOrbit.classList.add('active');
+      else btnOrbit.classList.remove('active');
     });
   });
 
-  resetBtn.addEventListener('click', () => {
-    flyToCityView(viewerInstance, 2.0);
-    orbitBtn.classList.remove('active');
+  btnReset?.addEventListener('click', () => {
+    isOrbitActive = false;
+    btnOrbit.classList.remove('active');
+    actions.onResetView();
   });
 
-  globeBtn.addEventListener('click', () => {
-    flyToGlobeView(viewerInstance, 3.2);
-    orbitBtn.classList.remove('active');
+  btnGlobe?.addEventListener('click', () => {
+    isOrbitActive = false;
+    btnOrbit.classList.remove('active');
+    actions.onGlobeView();
   });
 
-  cityBtn.addEventListener('click', () => {
-    flyToCityView(viewerInstance, 2.5);
-    orbitBtn.classList.remove('active');
+  btnBackCampus?.addEventListener('click', () => {
+    isOrbitActive = false;
+    btnOrbit.classList.remove('active');
+    actions.onCampusView();
   });
 
-  toggle2dBtn.addEventListener('click', () => {
+  btn2D?.addEventListener('click', () => {
     is2DMode = !is2DMode;
-    toggle2D3D(viewerInstance, is2DMode);
     if (is2DMode) {
-      toggle2dBtn.classList.add('active');
-      label2d3d.textContent = '3D Globe';
+      labelMode2D.textContent = '3D GIS';
+      btn2D.classList.add('active');
     } else {
-      toggle2dBtn.classList.remove('active');
-      label2d3d.textContent = '2D GIS';
+      labelMode2D.textContent = '2D GIS';
+      btn2D.classList.remove('active');
     }
+    actions.onToggle2D(is2DMode);
   });
 
-  tiltBtn.addEventListener('click', () => {
-    tiltView(viewerInstance, -20);
-  });
-
-  zoomInBtn.addEventListener('click', () => {
-    zoomIn(viewerInstance);
-  });
-
-  zoomOutBtn.addEventListener('click', () => {
-    zoomOut(viewerInstance);
-  });
-
-  fullscreenBtn.addEventListener('click', () => {
-    if (!document.fullscreenElement) {
-      document.documentElement.requestFullscreen().catch((err) => console.warn(err));
-      fullscreenBtn.classList.add('active');
-    } else {
-      document.exitFullscreen().catch((err) => console.warn(err));
-      fullscreenBtn.classList.remove('active');
-    }
-  });
+  btnTilt?.addEventListener('click', () => actions.onTilt());
+  btnZoomIn?.addEventListener('click', () => actions.onZoomIn());
+  btnZoomOut?.addEventListener('click', () => actions.onZoomOut());
 }

@@ -1,14 +1,16 @@
 /**
- * HERO 3D GIS - Application Entrypoint
- * Center: Kakinada, Andhra Pradesh, India
+ * HERO 3D GIS - Main Application Entrypoint
+ * Specialized for Aditya Educational Institutions, Surampalem & Kakinada
  */
 
 import { initCesiumViewer } from './cesium.js';
-import { MAP_CONFIG } from './config/mapConfig.js';
 import { 
-  loadKakinadaBuildings, 
-  loadKakinadaRoads, 
-  loadKakinadaWater 
+  loadActiveBuildings, 
+  loadActiveRoads, 
+  loadActiveAmenities,
+  loadActiveWater,
+  setActiveAOI, 
+  getActiveAOI 
 } from './services/osmService.js';
 import { 
   createBuildingsLayer, 
@@ -17,28 +19,25 @@ import {
   toggleBuildingOutlines, 
   clearBuildingSelection 
 } from './layers/buildingsLayer.js';
-import { 
-  createRoadsLayer, 
-  setRoadsVisibility 
-} from './layers/roadsLayer.js';
-import { 
-  createWaterLayer, 
-  setWaterVisibility 
-} from './layers/waterLayer.js';
+import { createRoadsLayer, setRoadsVisibility } from './layers/roadsLayer.js';
+import { createAmenitiesLayer, setAmenitiesVisibility } from './layers/amenitiesLayer.js';
+import { createWaterLayer, setWaterVisibility } from './layers/waterLayer.js';
 import { 
   createDisasterReadinessLayers, 
-  setFloodLayerVisibility, 
   setEmergencyPostsVisibility, 
   setMeshNetworkVisibility 
 } from './layers/disasterLayers.js';
+import { switchImageryProvider, setImageryVisibility } from './layers/imageryLayer.js';
+import { setTerrainVisibility } from './layers/terrainLayer.js';
+
+import { initLayerPanel } from './components/layerPanel.js';
+import { initBuildingPanel, showSelectedBuilding, updateAOIStats } from './components/buildingPanel.js';
+import { initParcelContextPanel, updateParcelContext } from './components/parcelContextPanel.js';
+import { initSearchPanel } from './components/searchPanel.js';
+import { initMapControls } from './components/mapControls.js';
+
 import { 
-  setImageryVisibility, 
-  switchImageryProvider 
-} from './layers/imageryLayer.js';
-import { 
-  setTerrainVisibility 
-} from './layers/terrainLayer.js';
-import { 
+  flyToCampusView, 
   flyToCityView, 
   flyToGlobeView, 
   flyToTarget, 
@@ -49,38 +48,82 @@ import {
   zoomOut 
 } from './utils/cameraUtils.js';
 import { formatCoordinate, formatAltitude } from './utils/geoUtils.js';
-
-import { initLayerPanel } from './components/layerPanel.js';
-import { initBuildingPanel, showSelectedBuilding, updateAOIStats } from './components/buildingPanel.js';
-import { initParcelContextPanel, updateParcelContext } from './components/parcelContextPanel.js';
-import { initSearchPanel } from './components/searchPanel.js';
-import { initMapControls } from './components/mapControls.js';
+import { MAP_CONFIG } from './config/mapConfig.js';
 
 let viewer = null;
 
-async function bootstrap() {
-  const loadingOverlay = document.getElementById('loading-overlay');
-  const loadingText = document.getElementById('loading-text');
-  const loadingSub = document.getElementById('loading-sub');
+// DOM Elements
+const cursorLatEl = document.getElementById('cursor-lat');
+const cursorLonEl = document.getElementById('cursor-lon');
+const cameraAltEl = document.getElementById('camera-alt');
+const bottomBuildingBadge = document.getElementById('bottom-building-badge');
+const bottomCampusLabel = document.getElementById('bottom-campus-label');
+const loadingOverlay = document.getElementById('loading-overlay');
+const loadingText = document.getElementById('loading-text');
+const loadingSub = document.getElementById('loading-sub');
 
+function updateCursorHUD(coords) {
+  if (cursorLatEl) cursorLatEl.textContent = formatCoordinate(coords.latitude, true);
+  if (cursorLonEl) cursorLonEl.textContent = formatCoordinate(coords.longitude, false);
+  if (cameraAltEl) cameraAltEl.textContent = formatAltitude(coords.cameraAltitude);
+}
+
+async function loadLayersForAOI(aoiKey) {
+  setActiveAOI(aoiKey);
+  const aoiConfig = MAP_CONFIG.aoi[aoiKey] || MAP_CONFIG.aoi.aditya;
+
+  const [buildingGeojson, roadGeojson, amenityGeojson, waterGeojson] = await Promise.all([
+    loadActiveBuildings((prog) => {
+      if (loadingSub) loadingSub.textContent = prog.message;
+    }),
+    loadActiveRoads(),
+    loadActiveAmenities(),
+    loadActiveWater()
+  ]);
+
+  // 1. Create 3D Building Layer
+  const buildingsResult = await createBuildingsLayer(viewer, buildingGeojson, (selectedBuilding) => {
+    showSelectedBuilding(selectedBuilding);
+    updateParcelContext(selectedBuilding);
+  });
+
+  // 2. Create Roads & Corridors
+  await createRoadsLayer(viewer, roadGeojson);
+
+  // 3. Create Campus Amenities (Green spaces & sports courts)
+  await createAmenitiesLayer(viewer, amenityGeojson);
+
+  // 4. Create Water Bodies if available
+  if (waterGeojson && waterGeojson.features && waterGeojson.features.length > 0) {
+    await createWaterLayer(viewer, waterGeojson);
+  }
+
+  // Update UI Stats
+  const count = buildingsResult.count;
+  const roadCount = roadGeojson.features ? roadGeojson.features.length : 0;
+  updateAOIStats(count, roadCount, aoiConfig.name);
+
+  if (bottomBuildingBadge) {
+    bottomBuildingBadge.textContent = aoiKey === 'aditya' 
+      ? `${count} 3D Bhavans & Blocks` 
+      : `${count.toLocaleString()} 3D Buildings`;
+  }
+  if (bottomCampusLabel) {
+    bottomCampusLabel.textContent = aoiKey === 'aditya' ? 'Aditya Surampalem' : 'Kakinada City';
+  }
+}
+
+async function startApplication() {
   try {
-    // 1. Initialize Cesium 3D Globe with cursor coordinate listener
-    if (loadingText) loadingText.textContent = "Bootstrapping 3D Geographic Engine...";
-    viewer = await initCesiumViewer('cesium-container', (coords) => {
-      const latEl = document.getElementById('cursor-lat');
-      const lonEl = document.getElementById('cursor-lon');
-      const altEl = document.getElementById('camera-alt');
-      if (latEl) latEl.textContent = formatCoordinate(coords.latitude, true);
-      if (lonEl) lonEl.textContent = formatCoordinate(coords.longitude, false);
-      if (altEl) altEl.textContent = formatAltitude(coords.cameraAltitude);
-    });
+    if (loadingText) loadingText.textContent = 'Initializing 3D Campus Engine...';
+    if (loadingSub) loadingSub.textContent = 'Setting up Cesium WebGL viewport & atmospheric lighting...';
 
-    // 2. Initialize UI Panels
-    const leftPanelContainer = document.getElementById('left-panel-container');
+    // 1. Initialize Cesium Globe
+    viewer = await initCesiumViewer('cesium-container', updateCursorHUD);
+
+    // 2. Initialize Right HUD: Area of Interest & 2D Parcel Context
     const rightPanelContainer = document.getElementById('right-panel-container');
     const bottomRightContainer = document.getElementById('bottom-right-container');
-    const searchContainer = document.getElementById('search-container');
-    const floatingControlsContainer = document.getElementById('floating-controls-container');
 
     initBuildingPanel(rightPanelContainer, () => {
       clearBuildingSelection();
@@ -89,38 +132,59 @@ async function bootstrap() {
 
     initParcelContextPanel(bottomRightContainer);
 
+    // 3. Load Aditya Surampalem 3D College Campus Datasets
+    if (loadingText) loadingText.textContent = 'Loading Aditya Surampalem Digital Twin...';
+    if (loadingSub) loadingSub.textContent = 'Extruding Cotton Bhavan, Newton Bhavan, Ramanujan Bhavan & Hostels in 3D...';
+
+    await loadLayersForAOI('aditya');
+
+    // 4. Create Disaster Management Foundation Layers
+    await createDisasterReadinessLayers(viewer);
+
+    // 5. Initialize Left Layer Management Panel
+    const leftPanelContainer = document.getElementById('left-panel-container');
     initLayerPanel(leftPanelContainer, {
+      onSwitchAOI: async (aoiKey) => {
+        clearBuildingSelection();
+        updateParcelContext(null);
+        await loadLayersForAOI(aoiKey);
+        if (aoiKey === 'aditya') {
+          flyToCampusView(viewer);
+        } else {
+          flyToCityView(viewer);
+        }
+      },
       onToggleBuildings: (show) => setBuildingsVisibility(show),
-      onToggleExtrusion: (extrude) => toggleBuildingExtrusion(extrude),
-      onToggleOutlines: (outline) => toggleBuildingOutlines(outline),
+      onToggleExtrusion: (extruded) => toggleBuildingExtrusion(extruded),
+      onToggleOutlines: (outlines) => toggleBuildingOutlines(outlines),
+      onToggleRoads: (show) => setRoadsVisibility(show),
+      onToggleAmenities: (show) => setAmenitiesVisibility(show),
       onToggleImagery: (show) => setImageryVisibility(show),
       onSwitchImagery: (type) => switchImageryProvider(viewer, type),
-      onToggleTerrain: (show) => setTerrainVisibility(viewer, show),
-      onToggleRoads: (show) => setRoadsVisibility(show),
-      onToggleWater: (show) => setWaterVisibility(show),
-      onToggleFlood: (show) => setFloodLayerVisibility(show),
       onToggleEmergency: (show) => setEmergencyPostsVisibility(show),
       onToggleMesh: (show) => setMeshNetworkVisibility(show)
     });
 
-    initSearchPanel(searchContainer, (selected) => {
-      if (selected && selected.latitude && selected.longitude) {
-        flyToTarget(viewer, selected.longitude, selected.latitude, 900);
-      }
+    // 6. Initialize Top Search Bar
+    const searchContainer = document.getElementById('search-container');
+    initSearchPanel(searchContainer, (target) => {
+      flyToTarget(viewer, target.longitude, target.latitude, 450);
     });
 
-    initMapControls(floatingControlsContainer, {
-      onToggleOrbit: (enable, onChange) => toggleOrbit(viewer, onChange),
-      onResetView: () => flyToCityView(viewer, 2.0),
-      onGlobeView: () => flyToGlobeView(viewer, 2.5), // Fly out to 3D Earth in space (matching user's reference image 3)
-      onBackToCity: () => flyToCityView(viewer, 2.2), // Fly back to Kakinada (matching user's reference image 1 & 2)
+    // 7. Initialize Bottom Floating Map Controls
+    const controlsContainer = document.getElementById('floating-controls-container');
+    initMapControls(controlsContainer, {
+      onToggleOrbit: (active, cb) => toggleOrbit(viewer, cb),
+      onResetView: () => flyToCampusView(viewer),
+      onGlobeView: () => flyToGlobeView(viewer),
+      onCampusView: () => flyToCampusView(viewer),
       onToggle2D: (is2D) => toggle2D3D(viewer, is2D),
-      onTilt: () => tiltView(viewer, -15),
+      onTilt: () => tiltView(viewer),
       onZoomIn: () => zoomIn(viewer),
       onZoomOut: () => zoomOut(viewer)
     });
 
-    // Fullscreen toggle button
+    // 8. Fullscreen toggle button
     document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(err => console.warn(err));
@@ -129,43 +193,13 @@ async function bootstrap() {
       }
     });
 
-    // 3. Load Geospatial Datasets for Kakinada asynchronously
-    if (loadingText) loadingText.textContent = "Loading Kakinada OpenStreetMap Data...";
-    if (loadingSub) loadingSub.textContent = "Fetching 1,296 real building footprints and major road corridors...";
-
-    const [buildingsData, roadsData, waterData] = await Promise.all([
-      loadKakinadaBuildings(),
-      loadKakinadaRoads(),
-      loadKakinadaWater()
-    ]);
-
-    // 4. Render 3D Extruded Buildings Layer
-    if (loadingText) loadingText.textContent = "Extruding 3D Buildings & Setting Contours...";
-    const { count } = await createBuildingsLayer(viewer, buildingsData, (selectedBuilding) => {
-      showSelectedBuilding(selectedBuilding);
-      updateParcelContext(selectedBuilding);
-    });
-
-    // 5. Render Road Network & Water Bodies
-    await createRoadsLayer(viewer, roadsData);
-    await createWaterLayer(viewer, waterData);
-
-    // 6. Setup HERO Disaster Readiness Foundation Layers (Flood, Command Posts, Mesh)
-    await createDisasterReadinessLayers(viewer);
-
-    // Update Stats in UI
-    updateAOIStats(count, roadsData.features?.length || 189);
-    const bottomBadge = document.getElementById('bottom-building-badge');
-    if (bottomBadge) {
-      bottomBadge.textContent = `${count.toLocaleString()} 3D Buildings`;
-    }
-
-    console.log("HERO 3D GIS initialized successfully centered on Kakinada, AP");
-
-    // Check URL query for view (e.g. ?view=globe)
+    // Check URL query parameters
     const urlParams = new URLSearchParams(window.location.search);
     if (urlParams.get('view') === 'globe') {
       flyToGlobeView(viewer, 0);
+    } else if (urlParams.get('view') === 'kakinada') {
+      await loadLayersForAOI('kakinada');
+      flyToCityView(viewer, 0);
     }
 
     // Smoothly fade out loading overlay
@@ -178,16 +212,17 @@ async function bootstrap() {
       }
     }, 400);
 
+    console.log("HERO 3D GIS - Aditya Surampalem Campus initialized successfully.");
   } catch (err) {
     console.error("Initialization error:", err);
-    if (loadingText) loadingText.textContent = "Error initializing 3D GIS";
-    if (loadingSub) loadingSub.textContent = err.message || "Please check network connection and reload.";
+    if (loadingText) loadingText.textContent = "Error initializing 3D Campus GIS";
+    if (loadingSub) loadingSub.textContent = err.message || "Please reload.";
   }
 }
 
 // Start application on DOM ready
 if (document.readyState === 'loading') {
-  document.addEventListener('DOMContentLoaded', bootstrap);
+  document.addEventListener('DOMContentLoaded', startApplication);
 } else {
-  bootstrap();
+  startApplication();
 }

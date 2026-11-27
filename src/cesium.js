@@ -5,7 +5,7 @@ import { setupImageryLayers } from './layers/imageryLayer.js';
 import { setupTerrain } from './layers/terrainLayer.js';
 
 export async function initCesiumViewer(containerId, onCoordUpdate) {
-  // Free Cesium Ion token or configure blank default (we use direct ArcGisMapServer / OSM tiles)
+  // Free Cesium Ion token or configure blank default (direct XYZ tiles)
   Cesium.Ion.defaultAccessToken = '';
 
   const viewer = new Cesium.Viewer(containerId, {
@@ -29,24 +29,24 @@ export async function initCesiumViewer(containerId, onCoordUpdate) {
   // Enable HDR and atmospheric lighting
   viewer.scene.globe.enableLighting = false;
   viewer.scene.globe.showGroundAtmosphere = true;
-  viewer.scene.globe.baseColor = Cesium.Color.BLACK;
+  viewer.scene.globe.baseColor = Cesium.Color.fromCssColorString('#1e293b');
   viewer.scene.backgroundColor = Cesium.Color.BLACK;
   viewer.scene.skyBox.show = true;
 
-  // Setup Base Satellite Imagery (Esri World Imagery - 100% free, no API key)
-  setupImageryLayers(viewer);
+  // Setup Base Satellite Imagery
+  await setupImageryLayers(viewer);
 
   // Setup Terrain
   await setupTerrain(viewer);
 
-  // Set initial camera to Kakinada oblique view
-  const city = MAP_CONFIG.camera.cityView;
+  // Set initial camera to Aditya Surampalem 3D Campus view
+  const campus = MAP_CONFIG.camera.campusView;
   viewer.camera.setView({
-    destination: Cesium.Cartesian3.fromDegrees(city.longitude, city.latitude, city.height),
+    destination: Cesium.Cartesian3.fromDegrees(campus.longitude, campus.latitude, campus.height),
     orientation: {
-      heading: Cesium.Math.toRadians(city.heading),
-      pitch: Cesium.Math.toRadians(city.pitch),
-      roll: Cesium.Math.toRadians(city.roll)
+      heading: Cesium.Math.toRadians(campus.heading),
+      pitch: Cesium.Math.toRadians(campus.pitch),
+      roll: Cesium.Math.toRadians(campus.roll)
     }
   });
 

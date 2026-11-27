@@ -4,9 +4,23 @@ import { MAP_CONFIG } from '../config/mapConfig.js';
 let isOrbiting = false;
 let orbitRemoveListener = null;
 
+export function flyToCampusView(viewer, duration = 2.2) {
+  stopOrbit(viewer);
+  const cfg = MAP_CONFIG.camera.campusView;
+  viewer.camera.flyTo({
+    destination: Cesium.Cartesian3.fromDegrees(cfg.longitude, cfg.latitude, cfg.height),
+    orientation: {
+      heading: Cesium.Math.toRadians(cfg.heading),
+      pitch: Cesium.Math.toRadians(cfg.pitch),
+      roll: Cesium.Math.toRadians(cfg.roll)
+    },
+    duration
+  });
+}
+
 export function flyToCityView(viewer, duration = 2.5) {
   stopOrbit(viewer);
-  const cfg = MAP_CONFIG.camera.cityView;
+  const cfg = MAP_CONFIG.aoi.kakinada.camera;
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(cfg.longitude, cfg.latitude, cfg.height),
     orientation: {
@@ -32,13 +46,13 @@ export function flyToGlobeView(viewer, duration = 3.0) {
   });
 }
 
-export function flyToTarget(viewer, longitude, latitude, altitude = 800, duration = 2.0) {
+export function flyToTarget(viewer, longitude, latitude, altitude = 500, duration = 1.8) {
   stopOrbit(viewer);
   viewer.camera.flyTo({
     destination: Cesium.Cartesian3.fromDegrees(longitude, latitude, altitude),
     orientation: {
       heading: viewer.camera.heading,
-      pitch: Cesium.Math.toRadians(-40.0),
+      pitch: Cesium.Math.toRadians(-38.0),
       roll: 0.0
     },
     duration
@@ -61,13 +75,7 @@ export function startOrbit(viewer) {
   if (isOrbiting) return;
   isOrbiting = true;
 
-  const centerCartesian = Cesium.Cartesian3.fromDegrees(
-    MAP_CONFIG.aoi.center.longitude,
-    MAP_CONFIG.aoi.center.latitude,
-    0
-  );
-
-  const rotateSpeed = 0.0015;
+  const rotateSpeed = 0.0018;
   const onTick = () => {
     if (!isOrbiting) return;
     viewer.camera.rotate(Cesium.Cartesian3.UNIT_Z, rotateSpeed);
@@ -98,7 +106,7 @@ export function zoomOut(viewer) {
 
 export function tiltView(viewer, deltaPitch = -15) {
   const currentPitch = Cesium.Math.toDegrees(viewer.camera.pitch);
-  const targetPitch = Math.max(-89, Math.min(-10, currentPitch + deltaPitch));
+  const targetPitch = Math.max(-89, Math.min(-15, currentPitch + deltaPitch));
   
   viewer.camera.flyTo({
     destination: viewer.camera.position,

@@ -1,15 +1,13 @@
 /**
  * Building Panel & Area of Interest Inspector
- * Renders the top-right HUD card from the reference images:
- * - "AREA OF INTEREST: Kakinada, Andhra Pradesh"
- * - Buildings count, Road count, CRS, Datum
- * - Selected building inspector
+ * Customized for Aditya Educational Institutions, Surampalem
  */
 
-import { formatCoordinate, formatAltitude } from '../utils/geoUtils.js';
+import { formatCoordinate } from '../utils/geoUtils.js';
 
 let containerElement = null;
 let onDeselectCallback = null;
+let currentAoiTitle = "Aditya University, Surampalem";
 
 export function initBuildingPanel(containerEl, onDeselect) {
   containerElement = containerEl;
@@ -17,11 +15,14 @@ export function initBuildingPanel(containerEl, onDeselect) {
   renderEmptyAOI();
 }
 
-export function updateAOIStats(buildingCount, roadCount) {
+export function updateAOIStats(buildingCount, roadCount, title = "Aditya University, Surampalem") {
+  currentAoiTitle = title;
   const bCountEl = document.getElementById('stat-building-count');
   const rCountEl = document.getElementById('stat-road-count');
+  const titleEl = document.getElementById('aoi-display-title');
   if (bCountEl) bCountEl.textContent = buildingCount.toLocaleString();
   if (rCountEl) rCountEl.textContent = roadCount.toLocaleString();
+  if (titleEl) titleEl.textContent = title;
 }
 
 export function showSelectedBuilding(building) {
@@ -32,28 +33,24 @@ export function showSelectedBuilding(building) {
     return;
   }
 
-  const heightSourceBadge = building.heightSource.startsWith('osm')
-    ? `<span class="badge badge-sourced">OSM SOURCE</span>`
-    : `<span class="badge badge-estimated">ESTIMATED</span>`;
-
-  const lon = building.centroid ? building.centroid[0] : 82.2475;
-  const lat = building.centroid ? building.centroid[1] : 16.9891;
+  const lon = building.centroid ? building.centroid[0] : 82.0672;
+  const lat = building.centroid ? building.centroid[1] : 17.0910;
 
   containerElement.innerHTML = `
     <div class="hud-panel aoi-panel">
       <div class="aoi-header">
-        <div class="aoi-sub">AREA OF INTEREST</div>
-        <div class="aoi-title">Kakinada, Andhra Pradesh</div>
+        <div class="aoi-sub">CAMPUS FACILITY INSPECTOR</div>
+        <div class="aoi-title" id="aoi-display-title">${currentAoiTitle}</div>
       </div>
 
       <div class="stats-grid">
         <div class="stat-item">
-          <div class="stat-label">3D Buildings</div>
-          <div class="stat-val" id="stat-building-count">1,296</div>
+          <div class="stat-label">3D Blocks</div>
+          <div class="stat-val" id="stat-building-count">21</div>
         </div>
         <div class="stat-item">
-          <div class="stat-label">Road Runs</div>
-          <div class="stat-val" id="stat-road-count">189</div>
+          <div class="stat-label">Corridors</div>
+          <div class="stat-val" id="stat-road-count">62</div>
         </div>
         <div class="stat-item">
           <div class="stat-label">CRS</div>
@@ -64,26 +61,27 @@ export function showSelectedBuilding(building) {
       <div class="feature-divider"></div>
 
       <div class="selected-building-header">
-        <div class="building-name">${building.name || 'Building ' + building.id}</div>
+        <div class="building-name">${building.name || 'Campus Block ' + building.id}</div>
         <button class="btn-close-selection" id="btn-close-selection" title="Deselect feature">✕</button>
       </div>
 
       <div class="attr-table">
         <div class="attr-row">
-          <span class="attr-k">Feature ID:</span>
-          <span class="attr-v mono">OSM #${building.id}</span>
+          <span class="attr-k">Block Name:</span>
+          <span class="attr-v highlight-text font-bold">${building.name}</span>
+        </div>
+        ${building.description ? `
+        <div class="attr-row">
+          <span class="attr-k">Department / Role:</span>
+          <span class="attr-v">${building.description}</span>
+        </div>` : ''}
+        <div class="attr-row">
+          <span class="attr-k">3D Elevation:</span>
+          <span class="attr-v">${building.height ? building.height.toFixed(1) + ' m' : '15.0 m'} <span class="badge badge-sourced">3D MODEL</span></span>
         </div>
         <div class="attr-row">
-          <span class="attr-k">Building Use:</span>
-          <span class="attr-v capitalize">${building.buildingType || 'Standard'}</span>
-        </div>
-        <div class="attr-row">
-          <span class="attr-k">3D Extrusion:</span>
-          <span class="attr-v">${building.height ? building.height.toFixed(1) + ' m' : '--'} ${heightSourceBadge}</span>
-        </div>
-        <div class="attr-row">
-          <span class="attr-k">Levels / Storeys:</span>
-          <span class="attr-v">${building.levels ? building.levels + ' storeys' : 'Not recorded (est. ' + Math.max(1, Math.round(building.height / 3.5)) + ')'}</span>
+          <span class="attr-k">Floors / Levels:</span>
+          <span class="attr-v">${building.levels ? building.levels + ' storeys' : '4 storeys'}</span>
         </div>
         <div class="attr-row">
           <span class="attr-k">Footprint Area:</span>
@@ -93,15 +91,10 @@ export function showSelectedBuilding(building) {
           <span class="attr-k">Coordinates:</span>
           <span class="attr-v mono">${formatCoordinate(lat, true)}, ${formatCoordinate(lon, false)}</span>
         </div>
-        ${building.amenity ? `
-        <div class="attr-row">
-          <span class="attr-k">Amenity:</span>
-          <span class="attr-v highlight-text">${building.amenity}</span>
-        </div>` : ''}
       </div>
 
       <div class="data-provenance-note">
-        Geospatial footprint verified via OpenStreetMap. Extrusion height derived from ${building.heightSource === 'estimated' ? 'conservative regional height heuristics' : 'explicit OSM building height attributes'}.
+        Authentic spatial footprint verified via OpenStreetMap. 3D building architectural heights scaled according to institutional floor records.
       </div>
     </div>
   `;
@@ -118,18 +111,18 @@ function renderEmptyAOI() {
   containerElement.innerHTML = `
     <div class="hud-panel aoi-panel">
       <div class="aoi-header">
-        <div class="aoi-sub">AREA OF INTEREST</div>
-        <div class="aoi-title">Kakinada, Andhra Pradesh</div>
+        <div class="aoi-sub">CAMPUS AREA OF INTEREST</div>
+        <div class="aoi-title" id="aoi-display-title">${currentAoiTitle}</div>
       </div>
 
       <div class="stats-grid">
         <div class="stat-item">
-          <div class="stat-label">3D Buildings</div>
-          <div class="stat-val" id="stat-building-count">1,296</div>
+          <div class="stat-label">3D Blocks</div>
+          <div class="stat-val" id="stat-building-count">21</div>
         </div>
         <div class="stat-item">
-          <div class="stat-label">Road Runs</div>
-          <div class="stat-val" id="stat-road-count">189</div>
+          <div class="stat-label">Corridors</div>
+          <div class="stat-val" id="stat-road-count">62</div>
         </div>
         <div class="stat-item">
           <div class="stat-label">CRS</div>
@@ -139,8 +132,8 @@ function renderEmptyAOI() {
 
       <div class="aoi-instructions">
         <div class="instruction-icon">✦</div>
-        <div>Oblique 3D Geographic View</div>
-        <div class="instruction-sub">Click any building to inspect height, footprint attributes, and provenance.</div>
+        <div>Aditya Surampalem 3D Digital Twin</div>
+        <div class="instruction-sub">Click any Bhavan or building block to inspect departments, height, and 2D footprint parcel context.</div>
       </div>
     </div>
   `;

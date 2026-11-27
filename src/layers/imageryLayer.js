@@ -4,49 +4,63 @@ import { MAP_CONFIG } from '../config/mapConfig.js';
 let activeImageryLayer = null;
 let currentProviderType = 'esri';
 
-export function setupImageryLayers(viewer) {
-  // Remove default Bing or Ion imagery if any
+export async function setupImageryLayers(viewer) {
   viewer.imageryLayers.removeAll();
 
-  // Primary: Esri World Imagery (high-resolution satellite imagery, completely free, direct XYZ tiles)
-  const esriProvider = new Cesium.UrlTemplateImageryProvider({
-    url: MAP_CONFIG.imagery.esriWorldImagery.url,
-    maximumLevel: 19
+  try {
+    // Primary: Esri World Satellite
+    const provider = await Cesium.ArcGisMapServerImageryProvider.fromUrl(
+      'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
+      { enablePickFeatures: false }
+    );
+    activeImageryLayer = viewer.imageryLayers.addImageryProvider(provider);
+    currentProviderType = 'esri';
+    console.log('Esri World Imagery initialized successfully');
+    return activeImageryLayer;
+  } catch (err) {
+    console.warn('Esri fromUrl failed, falling back to OSM:', err.message);
+  }
+
+  // Fallback: OpenStreetMap
+  const osmProvider = new Cesium.OpenStreetMapImageryProvider({
+    url: 'https://tile.openstreetmap.org/'
   });
-
-  activeImageryLayer = viewer.imageryLayers.addImageryProvider(esriProvider);
-  currentProviderType = 'esri';
-
+  activeImageryLayer = viewer.imageryLayers.addImageryProvider(osmProvider);
+  currentProviderType = 'osm';
   return activeImageryLayer;
 }
 
-export function switchImageryProvider(viewer, type) {
+export async function switchImageryProvider(viewer, type) {
   viewer.imageryLayers.removeAll();
+  currentProviderType = type;
 
-  let provider;
-  if (type === 'esri') {
-    provider = new Cesium.UrlTemplateImageryProvider({
-      url: MAP_CONFIG.imagery.esriWorldImagery.url,
-      maximumLevel: 19
+  try {
+    if (type === 'esri') {
+      const provider = await Cesium.ArcGisMapServerImageryProvider.fromUrl(
+        'https://services.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer',
+        { enablePickFeatures: false }
+      );
+      activeImageryLayer = viewer.imageryLayers.addImageryProvider(provider);
+    } else if (type === 'osm') {
+      const provider = new Cesium.OpenStreetMapImageryProvider({
+        url: 'https://tile.openstreetmap.org/'
+      });
+      activeImageryLayer = viewer.imageryLayers.addImageryProvider(provider);
+    } else if (type === 'carto') {
+      const provider = new Cesium.UrlTemplateImageryProvider({
+        url: MAP_CONFIG.imagery.cartoDark.url,
+        subdomains: ['a', 'b', 'c', 'd']
+      });
+      activeImageryLayer = viewer.imageryLayers.addImageryProvider(provider);
+    }
+  } catch (e) {
+    console.warn('Failed to switch imagery, using OSM:', e.message);
+    const osm = new Cesium.OpenStreetMapImageryProvider({
+      url: 'https://tile.openstreetmap.org/'
     });
-    currentProviderType = 'esri';
-  } else if (type === 'osm') {
-    provider = new Cesium.UrlTemplateImageryProvider({
-      url: MAP_CONFIG.imagery.osmStandard.url,
-      subdomains: ['a', 'b', 'c'],
-      maximumLevel: 19
-    });
-    currentProviderType = 'osm';
-  } else if (type === 'carto') {
-    provider = new Cesium.UrlTemplateImageryProvider({
-      url: MAP_CONFIG.imagery.cartoDark.url,
-      subdomains: ['a', 'b', 'c', 'd'],
-      maximumLevel: 19
-    });
-    currentProviderType = 'carto';
+    activeImageryLayer = viewer.imageryLayers.addImageryProvider(osm);
   }
 
-  activeImageryLayer = viewer.imageryLayers.addImageryProvider(provider);
   return activeImageryLayer;
 }
 
