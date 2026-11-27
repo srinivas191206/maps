@@ -72,7 +72,7 @@ export function initLayerPanel(containerEl, callbacks) {
           <span class="slider"></span>
         </label>
         <div class="layer-info">
-          <div class="layer-label">Railway Lines & Stations</div>
+          <div class="layer-label">Railway Stations</div>
           <div class="layer-desc">Samalkot Jn, Kakinada Town & Port</div>
         </div>
         <span class="layer-badge badge-mesh">RAIL</span>

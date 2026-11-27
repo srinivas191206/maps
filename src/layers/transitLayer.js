@@ -1,60 +1,11 @@
 import * as Cesium from 'cesium';
 
-let railwaysDataSource = null;
 let stationsDataSource = null;
 let busDataSource = null;
 let hospitalsDataSource = null;
 
 export async function createTransitLayers(viewer, onSelectFacility) {
-  // 1. Railway Lines
-  railwaysDataSource = new Cesium.CustomDataSource('transit-railways');
-  try {
-    const res = await fetch('/data/unified_railways.geojson');
-    if (res.ok) {
-      const data = await res.json();
-      data.features.forEach((feature, idx) => {
-        const coords = feature.geometry.coordinates;
-        const flatCoords = [];
-        for (const pt of coords) {
-          flatCoords.push(pt[0], pt[1]);
-        }
-        
-        // Base railway bed
-        railwaysDataSource.entities.add({
-          id: `rail-track-${idx}`,
-          name: feature.properties.name,
-          polyline: {
-            positions: Cesium.Cartesian3.fromDegreesArray(flatCoords),
-            width: 4.5,
-            material: Cesium.Color.fromCssColorString('#475569').withAlpha(0.9),
-            clampToGround: true
-          },
-          properties: feature.properties
-        });
-
-        // Dashed railway sleeper ties
-        railwaysDataSource.entities.add({
-          id: `rail-tie-${idx}`,
-          name: feature.properties.name,
-          polyline: {
-            positions: Cesium.Cartesian3.fromDegreesArray(flatCoords),
-            width: 3.0,
-            material: new Cesium.PolylineDashMaterialProperty({
-              color: Cesium.Color.fromCssColorString('#ffffff').withAlpha(0.95),
-              gapColor: Cesium.Color.fromCssColorString('#1e293b'),
-              dashLength: 12.0
-            }),
-            clampToGround: true
-          },
-          properties: feature.properties
-        });
-      });
-    }
-  } catch (e) {
-    console.warn('Failed to load railways:', e);
-  }
-
-  // 2. Railway Stations
+  // 1. Railway Stations (Railway line tracks removed per user request, station names and pins preserved)
   stationsDataSource = new Cesium.CustomDataSource('transit-stations');
   try {
     const res = await fetch('/data/unified_railway_stations.geojson');
@@ -195,13 +146,11 @@ export async function createTransitLayers(viewer, onSelectFacility) {
     console.warn('Failed to load hospitals:', e);
   }
 
-  await viewer.dataSources.add(railwaysDataSource);
   await viewer.dataSources.add(stationsDataSource);
   await viewer.dataSources.add(busDataSource);
   await viewer.dataSources.add(hospitalsDataSource);
 
   return {
-    railwaysDataSource,
     stationsDataSource,
     busDataSource,
     hospitalsDataSource
@@ -209,7 +158,6 @@ export async function createTransitLayers(viewer, onSelectFacility) {
 }
 
 export function setRailwaysVisibility(visible) {
-  if (railwaysDataSource) railwaysDataSource.show = visible;
   if (stationsDataSource) stationsDataSource.show = visible;
 }
 
