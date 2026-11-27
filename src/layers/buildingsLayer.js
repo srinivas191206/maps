@@ -72,8 +72,11 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
     const baseColor = Cesium.Color.fromCssColorString(baseColorHex).withAlpha(0.92);
     const outlineColor = Cesium.Color.fromCssColorString(outlineColorHex).withAlpha(0.95);
 
+    const entityId = `building-${props.id || 'f'}-${index}`;
+    if (buildingsDataSource.entities.getById(entityId)) return;
+
     const entity = buildingsDataSource.entities.add({
-      id: `building-${props.id || index}`,
+      id: entityId,
       name: props.name || 'Building',
       polygon: {
         hierarchy: Cesium.Cartesian3.fromDegreesArray(flatCoords),

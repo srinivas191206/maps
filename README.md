@@ -2,7 +2,7 @@
 
 A standalone, high-performance 3D Geographic Information System (GIS) application combining **Aditya University (Surampalem)** and **Kakinada City, Andhra Pradesh, India** into a single seamless 3D geospatial environment built with **CesiumJS**, **Vite**, **Vanilla JavaScript**, and **OpenStreetMap** data.
 
-This application serves as an experimental 3D spatial foundation for the disaster management command-center project **HERO**, featuring 1,336 3D building extrusions, regional highways (including the ADB 4-lane Highway corridor), major railway stations, APSRTC bus terminals, and emergency hospital care facilities.
+This application serves as an experimental 3D spatial foundation for the disaster management command-center project **HERO**, featuring 3,433 3D building extrusions, regional highways (including the ADB 4-lane Highway corridor), major railway stations, APSRTC bus terminals, and emergency hospital care facilities.
 
 ---
 

@@ -41,7 +41,7 @@ export function showSelectedBuilding(building) {
       <div class="stats-grid">
         <div class="stat-item">
           <div class="stat-label">3D Buildings</div>
-          <div class="stat-val" id="stat-building-count">1,336</div>
+          <div class="stat-val" id="stat-building-count">3,433</div>
         </div>
         <div class="stat-item">
           <div class="stat-label">Road Runs</div>
@@ -124,7 +124,7 @@ function renderEmptyAOI() {
       <div class="stats-grid">
         <div class="stat-item">
           <div class="stat-label">3D Buildings</div>
-          <div class="stat-val" id="stat-building-count">1,336</div>
+          <div class="stat-val" id="stat-building-count">3,433</div>
         </div>
         <div class="stat-item">
           <div class="stat-label">Road Runs</div>

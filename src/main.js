@@ -85,7 +85,7 @@ async function startApplication() {
 
     // 3. Load Unified Geospatial Datasets (Aditya + Kakinada)
     if (loadingText) loadingText.textContent = 'Loading Unified Regional Datasets...';
-    if (loadingSub) loadingSub.textContent = 'Extracting 1,336 buildings, ADB Highway corridor, railways & hospitals...';
+    if (loadingSub) loadingSub.textContent = 'Extracting 3,433 buildings, ADB Highway corridor, bus hubs & hospitals...';
 
     const [buildingsData, roadsData, waterData] = await Promise.all([
       loadUnifiedBuildings((prog) => {

@@ -24,7 +24,7 @@ export function initLayerPanel(containerEl, callbacks) {
         </label>
         <div class="layer-info">
           <div class="layer-label">3D Buildings & Bhavans</div>
-          <div class="layer-desc">Campus Bhavans & City Structures (1,336)</div>
+          <div class="layer-desc">Campus Bhavans & City Structures (3,433)</div>
         </div>
         <span class="layer-badge">3D</span>
       </div>

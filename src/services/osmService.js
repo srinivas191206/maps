@@ -5,7 +5,7 @@
 import { MAP_CONFIG } from '../config/mapConfig.js';
 
 export async function loadUnifiedBuildings(onProgress) {
-  if (onProgress) onProgress({ status: 'loading', message: 'Loading 1,336 3D building extrusions (Aditya + Kakinada)...' });
+  if (onProgress) onProgress({ status: 'loading', message: 'Loading 3,433 3D building extrusions (Aditya + Kakinada complete)...' });
   try {
     const res = await fetch(MAP_CONFIG.aoi.dataPaths.buildings);
     if (!res.ok) throw new Error(`HTTP ${res.status}: Failed to load unified buildings GeoJSON`);

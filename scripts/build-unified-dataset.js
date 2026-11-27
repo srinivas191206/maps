@@ -380,14 +380,24 @@ const taggedKakinadaFeatures = kakinadaBuildings.map(f => {
   return f;
 });
 
+// Deduplicate features by id
+const seenIds = new Set();
+const allFeatures = [...adityaFeatures, ...taggedKakinadaFeatures].filter(f => {
+  const fid = f.properties.id || f.id;
+  if (!fid) return true;
+  if (seenIds.has(fid)) return false;
+  seenIds.add(fid);
+  return true;
+});
+
 // COMBINED UNIFIED BUILDINGS DATASET
 const unifiedBuildings = {
   type: "FeatureCollection",
   name: "Unified_Aditya_Kakinada_3D_Buildings",
-  features: [...adityaFeatures, ...taggedKakinadaFeatures]
+  features: allFeatures
 };
 fs.writeFileSync('public/data/unified_buildings.geojson', JSON.stringify(unifiedBuildings, null, 2));
-console.log(`Saved unified_buildings.geojson with ${unifiedBuildings.features.length} buildings (Aditya: ${adityaFeatures.length}, Kakinada: ${taggedKakinadaFeatures.length})`);
+console.log(`Saved unified_buildings.geojson with ${unifiedBuildings.features.length} buildings (Aditya: ${adityaFeatures.length}, Kakinada: ${unifiedBuildings.features.length - adityaFeatures.length})`);
 
 // 2. UNIFIED ROADS & NATIONAL HIGHWAYS
 const kakinadaRoads = JSON.parse(fs.readFileSync('public/data/kakinada_roads.geojson', 'utf8')).features;
