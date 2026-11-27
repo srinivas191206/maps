@@ -1,23 +1,60 @@
 /**
- * Unified Building & Infrastructure Inspector
+ * 3D ULPIN Vertical Property Mapper - Building Inspector Panel
+ * Exact replica of the reference design in Images 1, 2, 3, 4.
  */
-
-import { formatCoordinate } from '../utils/geoUtils.js';
 
 let containerElement = null;
 let onDeselectCallback = null;
+let onBackToCityCallback = null;
 
-export function initBuildingPanel(containerEl, onDeselect) {
+export function initBuildingPanel(containerEl, onDeselect, onBackToCity) {
   containerElement = containerEl;
   onDeselectCallback = onDeselect;
+  onBackToCityCallback = onBackToCity;
   renderEmptyAOI();
 }
 
 export function updateAOIStats(buildingCount, roadCount) {
-  const bCountEl = document.getElementById('stat-building-count');
-  const rCountEl = document.getElementById('stat-road-count');
+  const bCountEl = document.getElementById('aoi-bldg-count');
+  const rCountEl = document.getElementById('aoi-road-count');
   if (bCountEl) bCountEl.textContent = buildingCount.toLocaleString();
   if (rCountEl) rCountEl.textContent = roadCount.toLocaleString();
+}
+
+export function renderEmptyAOI() {
+  if (!containerElement) return;
+
+  containerElement.innerHTML = `
+    <div class="hud-panel aoi-panel-reference">
+      <div class="aoi-nav-bar">
+        <button class="btn-underground-badge" id="btn-aoi-underground">Underground</button>
+      </div>
+
+      <div class="aoi-ref-header">
+        <div class="aoi-ref-label">AREA OF INTEREST</div>
+        <div class="aoi-ref-title">Aditya University & Kakinada</div>
+      </div>
+
+      <div class="aoi-ref-stats">
+        <div class="aoi-stat-row">
+          <span class="k">Buildings</span>
+          <span class="v" id="aoi-bldg-count">3,432</span>
+        </div>
+        <div class="aoi-stat-row">
+          <span class="k">Utility runs</span>
+          <span class="v" id="aoi-road-count">252</span>
+        </div>
+        <div class="aoi-stat-row">
+          <span class="k">CRS</span>
+          <span class="v">EPSG:4326 · Z in metres</span>
+        </div>
+      </div>
+
+      <div class="aoi-ref-prompt">
+        Click any building to open its vertical stack.
+      </div>
+    </div>
+  `;
 }
 
 export function showSelectedBuilding(building) {
@@ -28,119 +65,106 @@ export function showSelectedBuilding(building) {
     return;
   }
 
-  const lon = building.centroid ? building.centroid[0] : 82.0675;
-  const lat = building.centroid ? building.centroid[1] : 17.0910;
+  const ulpin = building.ulpin || {
+    state: "AP",
+    district: "KKD",
+    sro: "3D26",
+    parcel: "1123",
+    bldg: "001"
+  };
 
   containerElement.innerHTML = `
-    <div class="hud-panel aoi-panel">
-      <div class="aoi-header">
-        <div class="aoi-sub">FEATURE & FACILITY INSPECTOR</div>
-        <div class="aoi-title">${building.zone || 'Aditya & Kakinada Region'}</div>
+    <div class="hud-panel aoi-panel-reference building-detail-active">
+      <div class="aoi-nav-bar-split">
+        <button class="btn-back-city" id="btn-back-to-city">Back to city</button>
+        <button class="btn-underground-badge" id="btn-bldg-underground">Underground</button>
       </div>
 
-      <div class="stats-grid">
-        <div class="stat-item">
-          <div class="stat-label">3D Buildings</div>
-          <div class="stat-val" id="stat-building-count">3,433</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">Road Runs</div>
-          <div class="stat-val" id="stat-road-count">252</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">CRS</div>
-          <div class="stat-val crs-val">EPSG:4326 · Z in m</div>
-        </div>
+      <div class="bldg-section-header">
+        <span class="bldg-sec-tag">BUILDING</span>
+        <button class="btn-edit-tag" id="btn-edit-building">Edit</button>
       </div>
 
-      <div class="feature-divider"></div>
+      <div class="bldg-active-name">${building.name}</div>
 
-      <div class="selected-building-header">
-        <div class="building-name">${building.name || 'Building ' + building.id}</div>
-        <button class="btn-close-selection" id="btn-close-selection" title="Deselect feature">✕</button>
-      </div>
-
-      <div class="attr-table">
-        <div class="attr-row">
-          <span class="attr-k">Structure:</span>
-          <span class="attr-v highlight-text font-bold">${building.name}</span>
+      <!-- ULPIN BOX -->
+      <div class="ulpin-container">
+        <div class="ulpin-top">
+          <span class="ulpin-word">ULPIN</span>
+          <button class="btn-ulpin-copy" id="btn-copy-ulpin-code">Copy</button>
         </div>
-        <div class="attr-row">
-          <span class="attr-k">Location / Zone:</span>
-          <span class="attr-v">${building.zone || 'Regional Corridor'}</span>
+        <div class="ulpin-grid">
+          <div class="u-cell"><div class="u-label">STATE</div><div class="u-val">${ulpin.state}</div></div>
+          <div class="u-cell"><div class="u-label">DISTRICT</div><div class="u-val">${ulpin.district}</div></div>
+          <div class="u-cell"><div class="u-label">SRO/MND</div><div class="u-val">${ulpin.sro}</div></div>
+          <div class="u-cell"><div class="u-label">PARCEL</div><div class="u-val">${ulpin.parcel}</div></div>
+          <div class="u-cell"><div class="u-label">BLDG</div><div class="u-val">${ulpin.bldg}</div></div>
         </div>
-        <div class="attr-row">
-          <span class="attr-k">Category:</span>
-          <span class="attr-v capitalize">${building.buildingType || 'Institutional'}</span>
-        </div>
-        ${building.description ? `
-        <div class="attr-row">
-          <span class="attr-k">Description:</span>
-          <span class="attr-v">${building.description}</span>
-        </div>` : ''}
-        ${building.height ? `
-        <div class="attr-row">
-          <span class="attr-k">3D Elevation:</span>
-          <span class="attr-v">${building.height.toFixed(1)} m <span class="badge badge-sourced">3D MODEL</span></span>
-        </div>` : ''}
-        ${building.levels ? `
-        <div class="attr-row">
-          <span class="attr-k">Storeys:</span>
-          <span class="attr-v">${building.levels} floors</span>
-        </div>` : ''}
-        ${building.area ? `
-        <div class="attr-row">
-          <span class="attr-k">Footprint Area:</span>
-          <span class="attr-v">${Math.round(building.area)} m²</span>
-        </div>` : ''}
-        <div class="attr-row">
-          <span class="attr-k">Coordinates:</span>
-          <span class="attr-v mono">${formatCoordinate(lat, true)}, ${formatCoordinate(lon, false)}</span>
+        <div class="ulpin-subtext">
+          Unofficial vertical extension of the 14-digit ULPIN (Bhu-Aadhaar). Not an official government identifier.
         </div>
       </div>
 
-      <div class="data-provenance-note">
-        Spatial coordinates and 3D architectural extrusions verified via OpenStreetMap & regional surveyor records.
+      <!-- ATTRIBUTES TABLE -->
+      <div class="bldg-attr-list">
+        <div class="attr-item">
+          <span class="a-label">Building ID</span>
+          <span class="a-val font-mono">BLD-${building.id} <span class="badge-derived">DERIVED</span></span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Use type</span>
+          <span class="a-val">${building.useType || 'Residential'}</span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Building type</span>
+          <span class="a-val">${building.buildingType || 'Multi-storey building'} <span class="badge-demo">DEMO</span></span>
+        </div>
+        <div class="attr-item address-row">
+          <span class="a-label">Address</span>
+          <span class="a-val">${building.address || 'Kakinada, AP'} <span class="badge-demo">DEMO</span></span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Height</span>
+          <span class="a-val font-bold">${typeof building.height === 'number' ? building.height.toFixed(1) : '16.0'} m</span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Storeys</span>
+          <span class="a-val">${building.levels || 5} above ground</span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Basements</span>
+          <span class="a-val">0</span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Ground elevation</span>
+          <span class="a-val">12.0 m · placeholder</span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Built-up area</span>
+          <span class="a-val font-bold">${building.builtUpArea || '1,549.8'} m² <span class="badge-derived">DERIVED</span></span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Occupancy</span>
+          <span class="a-val">${building.occupancy || '19 / 20 units -- ~67 residents'} <span class="badge-demo">DEMO</span></span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Owner / organisation</span>
+          <span class="a-val">${building.name.includes('Bhavan') || building.name.includes('Aditya') ? 'Aditya Educational Trust' : 'Municipal Corporation / Private'} <span class="badge-demo">DEMO</span></span>
+        </div>
       </div>
     </div>
   `;
 
-  document.getElementById('btn-close-selection')?.addEventListener('click', () => {
-    if (onDeselectCallback) onDeselectCallback();
-    renderEmptyAOI();
+  // Attach event listeners
+  document.getElementById('btn-back-to-city')?.addEventListener('click', () => {
+    if (onBackToCityCallback) onBackToCityCallback();
+    else if (onDeselectCallback) onDeselectCallback();
   });
-}
 
-function renderEmptyAOI() {
-  if (!containerElement) return;
-
-  containerElement.innerHTML = `
-    <div class="hud-panel aoi-panel">
-      <div class="aoi-header">
-        <div class="aoi-sub">UNIFIED REGION</div>
-        <div class="aoi-title">Aditya University & Kakinada City</div>
-      </div>
-
-      <div class="stats-grid">
-        <div class="stat-item">
-          <div class="stat-label">3D Buildings</div>
-          <div class="stat-val" id="stat-building-count">3,433</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">Road Runs</div>
-          <div class="stat-val" id="stat-road-count">252</div>
-        </div>
-        <div class="stat-item">
-          <div class="stat-label">CRS</div>
-          <div class="stat-val crs-val">EPSG:4326 · Z in m</div>
-        </div>
-      </div>
-
-      <div class="aoi-instructions">
-        <div class="instruction-icon">✦</div>
-        <div>Unified 3D Geospatial Explorer</div>
-        <div class="instruction-sub">Click any building, railway station, hospital or bus stand to inspect attributes and 2D parcel context.</div>
-      </div>
-    </div>
-  `;
+  document.getElementById('btn-copy-ulpin-code')?.addEventListener('click', (e) => {
+    const full = `${ulpin.state}-${ulpin.district}-${ulpin.sro}-${ulpin.parcel}-${ulpin.bldg}`;
+    navigator.clipboard?.writeText(full).catch(() => {});
+    e.target.textContent = 'Copied!';
+    setTimeout(() => { e.target.textContent = 'Copy'; }, 1500);
+  });
 }

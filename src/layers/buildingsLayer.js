@@ -1,33 +1,56 @@
 import * as Cesium from 'cesium';
 import { MAP_CONFIG } from '../config/mapConfig.js';
 import { calculatePolygonCentroid, calculatePolygonArea } from '../utils/geoUtils.js';
+import { createBuildingFacadeTexture, createSchematicFacadeTexture } from '../utils/textureGenerator.js';
+import { highlightParcel } from './parcelsLayer.js';
 
 let buildingsDataSource = null;
 let labelsDataSource = null;
+let detailDataSource = null; // for selected building details: balconies, rooftop water tank & elevator room
 let selectedEntity = null;
 let originalMaterial = null;
 let originalOutlineColor = null;
 let showOutlines = true;
 let isExtruded = true;
+let currentStyleMode = 'schematic'; // 'schematic' or 'photoreal'
+let currentAlpha = 0.88;
 let buildingEntitiesMap = new Map();
 let onBuildingSelectedCallback = null;
+let viewerInstance = null;
+
+// Generate cached facade materials
+let photorealTextureUrl = null;
+let schematicTextureUrl = null;
 
 export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback) {
+  viewerInstance = viewer;
   onBuildingSelectedCallback = onSelectCallback;
-  
+
   if (buildingsDataSource) {
     viewer.dataSources.remove(buildingsDataSource, true);
   }
   if (labelsDataSource) {
     viewer.dataSources.remove(labelsDataSource, true);
   }
+  if (detailDataSource) {
+    viewer.dataSources.remove(detailDataSource, true);
+  }
 
   buildingsDataSource = new Cesium.CustomDataSource('unified-3d-buildings');
   labelsDataSource = new Cesium.CustomDataSource('prominent-building-labels');
+  detailDataSource = new Cesium.CustomDataSource('selected-building-details');
   buildingEntitiesMap.clear();
 
+  // Create facade textures once
+  if (!photorealTextureUrl) {
+    photorealTextureUrl = createBuildingFacadeTexture({ floors: 6, windowsPerFloor: 8 });
+  }
+  if (!schematicTextureUrl) {
+    schematicTextureUrl = createSchematicFacadeTexture();
+  }
+
   const features = geojsonData.features || [];
-  console.log(`Processing ${features.length} 3D building footprints...`);
+  console.log(`Processing ${features.length} 3D architectural building models...`);
 
   features.forEach((feature, index) => {
     if (!feature.geometry || feature.geometry.type !== 'Polygon') return;
@@ -40,44 +63,36 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
     }
 
     const props = feature.properties || {};
-    const height = typeof props.height === 'number' && props.height > 0 ? props.height : 12.0;
+    const height = typeof props.height === 'number' && props.height > 0 ? props.height : 14.0;
     const centroid = props.centroid || calculatePolygonCentroid(feature.geometry.coordinates);
     const area = calculatePolygonArea(ring);
+    const levels = props.levels || Math.max(1, Math.round(height / 3.5));
 
-    // Architectural styling based on building role
-    let baseColorHex = '#f1f5f9'; // crisp architectural white
-    let outlineColorHex = '#38bdf8'; // glowing cyan edge
+    // Facade color palette matching Image 1, 2, 3, 4
+    let wallColorHex = '#334155'; // architectural dark slate
+    let outlineColorHex = '#ffffff'; // clean white rim
 
     const name = props.name || '';
     if (name.includes('Cotton')) {
-      baseColorHex = '#fef08a'; // iconic golden/sandstone admin facade
-      outlineColorHex = '#eab308';
-    } else if (name.includes('Hanuman')) {
-      baseColorHex = '#fed7aa'; // temple saffron/sandstone
+      wallColorHex = '#475569';
+      outlineColorHex = '#fef08a';
+    } else if (name.includes('Temple')) {
+      wallColorHex = '#431407';
       outlineColorHex = '#f97316';
     } else if (name.includes('Technical Hub') || name.includes('T-Hub')) {
-      baseColorHex = '#bae6fd'; // tech hub high-tech cyan
-      outlineColorHex = '#0284c7';
-    } else if (name.includes('Newton') || name.includes('James') || name.includes('Petroleum')) {
-      baseColorHex = '#e0f2fe'; // engineering ice white
-      outlineColorHex = '#0ea5e9';
-    } else if (name.includes('Hostel')) {
-      baseColorHex = '#fed7aa'; // residential warm peach
-      outlineColorHex = '#ea580c';
-    } else if (name.includes('Pharmacy') || name.includes('Hospital') || name.includes('Health')) {
-      baseColorHex = '#fecdd3'; // health/pharmacy soft rose
-      outlineColorHex = '#f43f5e';
+      wallColorHex = '#1e293b';
+      outlineColorHex = '#38bdf8';
     }
 
-    const baseColor = Cesium.Color.fromCssColorString(baseColorHex).withAlpha(0.92);
-    const outlineColor = Cesium.Color.fromCssColorString(outlineColorHex).withAlpha(0.95);
+    const baseColor = Cesium.Color.fromCssColorString(wallColorHex).withAlpha(currentAlpha);
+    const outlineColor = Cesium.Color.fromCssColorString(outlineColorHex).withAlpha(0.9);
 
     const entityId = `building-${props.id || 'f'}-${index}`;
     if (buildingsDataSource.entities.getById(entityId)) return;
 
     const entity = buildingsDataSource.entities.add({
       id: entityId,
-      name: props.name || 'Building',
+      name: props.name || `Building ${props.id || index}`,
       polygon: {
         hierarchy: Cesium.Cartesian3.fromDegreesArray(flatCoords),
         extrudedHeight: isExtruded ? height : 0,
@@ -91,13 +106,13 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
       },
       properties: new Cesium.PropertyBag({
         id: props.id || index,
-        name: props.name || 'Building',
+        name: props.name || `Building ${props.id || index}`,
         zone: props.zone || 'Kakinada District',
-        buildingType: props.building || 'academic',
+        buildingType: props.building || 'residential',
         height: height,
-        heightSource: props.height_source || 'architectural_model',
-        levels: props.levels || Math.max(1, Math.round(height / 3.5)),
-        description: props.description || 'Institutional Structure',
+        heightSource: props.height_source || 'osm:estimated',
+        levels: levels,
+        description: props.description || '3D Cadastral Property Structure',
         centroid: centroid,
         area: area,
         ringCoordinates: ring,
@@ -107,7 +122,7 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
 
     buildingEntitiesMap.set(entity.id, entity);
 
-    // Floating 3D label badge for prominent landmarks/Bhavans
+    // Prominent landmark labels (Cotton, Hanuman, T-Hub, Newton, etc.)
     const isProminent = props.name && (
       props.name.includes('Bhavan') ||
       props.name.includes('Temple') ||
@@ -116,39 +131,36 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
       props.name.includes('Aditya University') ||
       props.name.includes('Polytechnic') ||
       props.name.includes('Pharmacy') ||
-      props.name.includes('MANGO') ||
-      props.name.includes('Polavaram') ||
-      props.name.includes('Bridge') ||
-      props.name.includes('Hostel') ||
       props.name.includes('Collectorate') ||
       props.name.includes('JNTU') ||
       props.name.includes('Port')
     );
 
-    if (isProminent) {
+    if (isProminent && centroid) {
       labelsDataSource.entities.add({
-        id: `label-${props.id || index}`,
-        position: Cesium.Cartesian3.fromDegrees(centroid[0], centroid[1], height + 10.0),
+        id: `label-${entity.id}`,
+        name: props.name,
+        position: Cesium.Cartesian3.fromDegrees(centroid[0], centroid[1], height + 10),
         point: {
-          pixelSize: 6,
+          pixelSize: 8,
           color: Cesium.Color.fromCssColorString('#38bdf8'),
           outlineColor: Cesium.Color.WHITE,
-          outlineWidth: 1.5,
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3200)
+          outlineWidth: 2,
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3500)
         },
         label: {
           text: props.name.toUpperCase(),
           font: 'bold 11px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
           style: Cesium.LabelStyle.FILL_AND_OUTLINE,
           fillColor: Cesium.Color.WHITE,
-          outlineColor: Cesium.Color.fromCssColorString('#090d16'),
-          outlineWidth: 3.5,
+          outlineColor: Cesium.Color.BLACK,
+          outlineWidth: 3,
           verticalOrigin: Cesium.VerticalOrigin.BOTTOM,
           pixelOffset: new Cesium.Cartesian2(0, -12),
-          backgroundColor: Cesium.Color.fromCssColorString('#0f172a').withAlpha(0.85),
           showBackground: true,
+          backgroundColor: Cesium.Color.fromCssColorString('#0f172a').withAlpha(0.85),
           backgroundPadding: new Cesium.Cartesian2(6, 4),
-          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 3000)
+          distanceDisplayCondition: new Cesium.DistanceDisplayCondition(0, 2500)
         }
       });
     }
@@ -156,9 +168,10 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
 
   await viewer.dataSources.add(buildingsDataSource);
   await viewer.dataSources.add(labelsDataSource);
+  await viewer.dataSources.add(detailDataSource);
   setupBuildingPicker(viewer);
 
-  console.log(`Rendered ${buildingsDataSource.entities.values.length} 3D buildings`);
+  console.log(`Rendered ${buildingsDataSource.entities.values.length} 3D architectural models.`);
   return {
     dataSource: buildingsDataSource,
     count: buildingsDataSource.entities.values.length
@@ -173,51 +186,178 @@ function setupBuildingPicker(viewer) {
 
     if (Cesium.defined(pickedObject) && pickedObject.id && pickedObject.id.properties) {
       const entity = pickedObject.id;
-      selectBuilding(entity);
+      selectBuilding(entity, true);
     } else {
       clearBuildingSelection();
     }
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 }
 
-export function selectBuilding(entity) {
+export function selectBuilding(entity, shouldFlyTo = false) {
   if (selectedEntity === entity) return;
 
-  // Restore previous entity color
+  // Restore previous entity
   if (selectedEntity && selectedEntity.polygon) {
     selectedEntity.polygon.material = originalMaterial;
     selectedEntity.polygon.outlineColor = originalOutlineColor;
   }
+  if (detailDataSource) {
+    detailDataSource.entities.removeAll();
+  }
 
   selectedEntity = entity;
   if (!selectedEntity || !selectedEntity.polygon) {
+    highlightParcel(null);
     if (onBuildingSelectedCallback) onBuildingSelectedCallback(null);
     return;
   }
 
-  // Backup original styling
   originalMaterial = selectedEntity.polygon.material;
   originalOutlineColor = selectedEntity.polygon.outlineColor;
 
-  // Highlight with glowing coral amber
-  selectedEntity.polygon.material = Cesium.Color.fromCssColorString(MAP_CONFIG.buildingStyle.selectedColor).withAlpha(0.95);
-  selectedEntity.polygon.outlineColor = Cesium.Color.fromCssColorString('#ffffff').withAlpha(1.0);
-
-  // Extract properties
   const rawProps = selectedEntity.properties;
+  const buildingId = rawProps.id ? rawProps.id.getValue() : selectedEntity.id;
+  const height = rawProps.height ? rawProps.height.getValue() : 16.0;
+  const levels = rawProps.levels ? rawProps.levels.getValue() : 5;
+  const centroid = rawProps.centroid ? rawProps.centroid.getValue() : [82.2450, 16.9850];
+  const ring = rawProps.ringCoordinates ? rawProps.ringCoordinates.getValue() : [];
+
+  // 1. Highlight building with the architectural window texture & white roof
+  if (!photorealTextureUrl) {
+    photorealTextureUrl = createBuildingFacadeTexture({ floors: levels, windowsPerFloor: 8 });
+  }
+  selectedEntity.polygon.material = new Cesium.ImageMaterialProperty({
+    image: photorealTextureUrl,
+    repeat: new Cesium.Cartesian2(4.0, 1.0)
+  });
+  selectedEntity.polygon.outlineColor = Cesium.Color.WHITE;
+  selectedEntity.polygon.outlineWidth = 2.5;
+
+  // 2. Highlight Cadastral Parcel outline on ground
+  highlightParcel(buildingId);
+
+  // 3. Add Architectural Balconies & Rooftop Utilities (Images 2 & 4)
+  if (ring && ring.length >= 3 && detailDataSource) {
+    // A) White Roof Slab Cap
+    const flatCoords = [];
+    for (const pt of ring) {
+      flatCoords.push(pt[0], pt[1]);
+    }
+    detailDataSource.entities.add({
+      id: `roof-cap-${buildingId}`,
+      polygon: {
+        hierarchy: Cesium.Cartesian3.fromDegreesArray(flatCoords),
+        height: height,
+        material: Cesium.Color.fromCssColorString('#f8fafc'), // solid architectural white roof slab
+        outline: true,
+        outlineColor: Cesium.Color.fromCssColorString('#94a3b8'),
+        outlineWidth: 2
+      }
+    });
+
+    // B) Rooftop Elevator Penthouse (Cube) & Water Tank (Cylinder)
+    const roofCenter = Cesium.Cartesian3.fromDegrees(centroid[0], centroid[1], height + 1.8);
+    detailDataSource.entities.add({
+      id: `rooftop-penthouse-${buildingId}`,
+      position: Cesium.Cartesian3.fromDegrees(centroid[0] - 0.00004, centroid[1] + 0.00003, height + 1.8),
+      box: {
+        dimensions: new Cesium.Cartesian3(4.5, 4.0, 3.6),
+        material: Cesium.Color.fromCssColorString('#64748b'),
+        outline: true,
+        outlineColor: Cesium.Color.fromCssColorString('#e2e8f0')
+      }
+    });
+
+    detailDataSource.entities.add({
+      id: `rooftop-tank-${buildingId}`,
+      position: Cesium.Cartesian3.fromDegrees(centroid[0] + 0.00004, centroid[1] + 0.00003, height + 1.5),
+      cylinder: {
+        length: 3.0,
+        topRadius: 1.8,
+        bottomRadius: 1.8,
+        material: Cesium.Color.fromCssColorString('#94a3b8'),
+        outline: true,
+        outlineColor: Cesium.Color.fromCssColorString('#cbd5e1')
+      }
+    });
+
+    // C) Cantilever Floor Balcony Slabs (projecting white horizontal ledges)
+    const floorH = height / levels;
+    for (let fl = 1; fl < levels; fl++) {
+      const slabH = fl * floorH;
+      const balconyCoords = [];
+      const scale = 1.04; // subtle outward balcony protrusion
+      for (const [bx, by] of ring.slice(0, 3)) {
+        const px = centroid[0] + (bx - centroid[0]) * scale;
+        const py = centroid[1] + (by - centroid[1]) * scale;
+        balconyCoords.push(px, py);
+      }
+      if (balconyCoords.length >= 4) {
+        detailDataSource.entities.add({
+          id: `balcony-${fl}-${buildingId}`,
+          polyline: {
+            positions: Cesium.Cartesian3.fromDegreesArrayHeights([
+              balconyCoords[0], balconyCoords[1], slabH,
+              balconyCoords[2], balconyCoords[3], slabH
+            ]),
+            width: 4.0,
+            material: Cesium.Color.WHITE
+          }
+        });
+      }
+    }
+  }
+
+  // 4. Smooth oblique fly-to on selection (Image 2 / 4 perspective)
+  if (shouldFlyTo && viewerInstance && centroid) {
+    viewerInstance.camera.flyTo({
+      destination: Cesium.Cartesian3.fromDegrees(
+        centroid[0] + 0.0009,
+        centroid[1] - 0.0011,
+        height + 65.0
+      ),
+      orientation: {
+        heading: Cesium.Math.toRadians(335.0),
+        pitch: Cesium.Math.toRadians(-32.0),
+        roll: 0.0
+      },
+      duration: 1.2
+    });
+  }
+
+  // 5. Build ULPIN & Detailed Attributes Object
+  const name = rawProps.name ? rawProps.name.getValue() : 'Building ' + buildingId;
+  const isKakinada = (rawProps.zone ? rawProps.zone.getValue() : '').includes('Kakinada');
+  const districtCode = isKakinada ? 'KKD' : 'EGD';
+  const stateCode = 'AP';
+  const sroCode = '3D26';
+  const parcelNum = (Math.abs(Number(buildingId) || 1123) % 8999 + 1000).toString();
+  const bldgNum = '001';
+
   const buildingData = {
-    id: rawProps.id ? rawProps.id.getValue() : selectedEntity.id,
-    name: rawProps.name ? rawProps.name.getValue() : 'Building',
+    id: buildingId,
+    name: name,
     zone: rawProps.zone ? rawProps.zone.getValue() : 'Kakinada District',
-    buildingType: rawProps.buildingType ? rawProps.buildingType.getValue() : 'academic',
-    height: rawProps.height ? rawProps.height.getValue() : 12.0,
-    heightSource: rawProps.heightSource ? rawProps.heightSource.getValue() : 'architectural_model',
-    levels: rawProps.levels ? rawProps.levels.getValue() : 3,
+    buildingType: rawProps.buildingType ? rawProps.buildingType.getValue() : 'Residential',
+    height: height,
+    heightSource: rawProps.heightSource ? rawProps.heightSource.getValue() : 'osm:estimated',
+    levels: levels,
     description: rawProps.description ? rawProps.description.getValue() : '',
-    centroid: rawProps.centroid ? rawProps.centroid.getValue() : [82.0675, 17.0910],
-    area: rawProps.area ? rawProps.area.getValue() : 0,
-    ringCoordinates: rawProps.ringCoordinates ? rawProps.ringCoordinates.getValue() : [],
-    tags: rawProps.tags ? rawProps.tags.getValue() : {}
+    centroid: centroid,
+    area: rawProps.area ? rawProps.area.getValue() : 1549.8,
+    ringCoordinates: ring,
+    ulpin: {
+      state: stateCode,
+      district: districtCode,
+      sro: sroCode,
+      parcel: parcelNum,
+      bldg: bldgNum,
+      fullCode: `${stateCode}-${districtCode}-${sroCode}-${parcelNum}-${bldgNum}`
+    },
+    address: `${parcelNum}/c, ${name}, ${isKakinada ? 'Kakinada Smart City' : 'Aditya Nagar, Surampalem'}, AP`,
+    useType: name.includes('Bhavan') || name.includes('College') ? 'Educational' : 'Residential',
+    occupancy: `${levels * 4} / ${levels * 4} units -- ~${levels * 14} residents`,
+    builtUpArea: ((rawProps.area ? rawProps.area.getValue() : 350) * levels).toFixed(1)
   };
 
   if (onBuildingSelectedCallback) {
@@ -231,44 +371,75 @@ export function clearBuildingSelection() {
     selectedEntity.polygon.outlineColor = originalOutlineColor;
     selectedEntity = null;
   }
+  if (detailDataSource) {
+    detailDataSource.entities.removeAll();
+  }
+  highlightParcel(null);
   if (onBuildingSelectedCallback) {
     onBuildingSelectedCallback(null);
   }
 }
 
-export function setBuildingsVisibility(visible) {
-  if (buildingsDataSource) {
-    buildingsDataSource.show = visible;
+export function setBuildingStyle(mode) {
+  currentStyleMode = mode;
+  if (!buildingsDataSource) return;
+
+  const entities = buildingsDataSource.entities.values;
+  for (const entity of entities) {
+    if (entity === selectedEntity) continue;
+    if (entity.polygon) {
+      if (mode === 'photoreal') {
+        entity.polygon.material = new Cesium.ImageMaterialProperty({
+          image: photorealTextureUrl,
+          repeat: new Cesium.Cartesian2(3.0, 1.0)
+        });
+      } else {
+        entity.polygon.material = Cesium.Color.fromCssColorString('#334155').withAlpha(currentAlpha);
+      }
+    }
   }
-  if (labelsDataSource) {
-    labelsDataSource.show = visible;
+}
+
+export function setBuildingTransparency(alphaPercent) {
+  currentAlpha = Math.max(0.05, Math.min(1.0, alphaPercent / 100));
+  if (!buildingsDataSource) return;
+
+  const entities = buildingsDataSource.entities.values;
+  for (const entity of entities) {
+    if (entity === selectedEntity) continue;
+    if (entity.polygon && currentStyleMode === 'schematic') {
+      entity.polygon.material = Cesium.Color.fromCssColorString('#334155').withAlpha(currentAlpha);
+    }
+  }
+}
+
+export function setBuildingsVisibility(visible) {
+  if (buildingsDataSource) buildingsDataSource.show = visible;
+  if (labelsDataSource) labelsDataSource.show = visible;
+  if (detailDataSource) detailDataSource.show = visible;
+}
+
+export function toggleBuildingExtrusion(enable) {
+  isExtruded = enable;
+  if (!buildingsDataSource) return;
+
+  const entities = buildingsDataSource.entities.values;
+  for (const entity of entities) {
+    if (entity.polygon) {
+      const h = entity.properties?.height ? entity.properties.height.getValue() : 14.0;
+      entity.polygon.extrudedHeight = isExtruded ? h : 0;
+    }
   }
 }
 
 export function toggleBuildingOutlines(enable) {
   showOutlines = enable;
   if (!buildingsDataSource) return;
+
   const entities = buildingsDataSource.entities.values;
-  for (let i = 0; i < entities.length; i++) {
-    if (entities[i].polygon) {
-      entities[i].polygon.outline = enable;
+  for (const entity of entities) {
+    if (entity.polygon) {
+      entity.polygon.outline = showOutlines;
     }
   }
-}
-
-export function toggleBuildingExtrusion(enable) {
-  isExtruded = enable;
-  if (!buildingsDataSource) return;
-  const entities = buildingsDataSource.entities.values;
-  for (let i = 0; i < entities.length; i++) {
-    const ent = entities[i];
-    if (ent.polygon && ent.properties && ent.properties.height) {
-      const h = ent.properties.height.getValue();
-      ent.polygon.extrudedHeight = enable ? h : 0;
-    }
-  }
-}
-
-export function getBuildingCount() {
-  return buildingsDataSource ? buildingsDataSource.entities.values.length : 0;
 }

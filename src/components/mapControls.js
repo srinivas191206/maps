@@ -1,37 +1,41 @@
 /**
  * Map Controls Component
- * Seamless camera navigation between Aditya Campus, Regional Corridor, Kakinada City & Globe 3D
+ * Matches the floating bottom bar from Images 1, 2, 3, 4 with full navigation support.
  */
 
 export function initMapControls(containerEl, actions) {
   containerEl.innerHTML = `
-    <div class="floating-controls-bar">
-      <button class="gis-btn" id="btn-orbit" title="Orbit camera 360°">
-        <span class="btn-icon">⟳</span> Orbit
+    <div class="floating-controls-bar ref-controls-bar">
+      <button class="gis-btn" id="btn-orbit" title="Orbit camera around active point">
+        Orbit
       </button>
 
-      <button class="gis-btn" id="btn-campus" title="Fly directly to Aditya Campus (Surampalem)">
-        <span class="btn-icon">🎓</span> Aditya Campus
+      <button class="gis-btn" id="btn-reset-view" title="Reset camera to initial view">
+        Reset view
       </button>
 
-      <button class="gis-btn" id="btn-corridor" title="View ADB Highway Regional Corridor">
-        <span class="btn-icon">🛣</span> Regional Corridor
+      <button class="gis-btn" id="btn-campus-fast" title="Focus on Aditya University (Surampalem)">
+        Aditya Campus
       </button>
 
-      <button class="gis-btn" id="btn-kakinada" title="Fly directly to Kakinada City & Port">
-        <span class="btn-icon">🏙</span> Kakinada City
+      <button class="gis-btn" id="btn-kakinada-fast" title="Focus on Kakinada City">
+        Kakinada City
       </button>
 
-      <button class="gis-btn highlight-btn" id="btn-globe" title="Fly out to full 3D Earth Globe view">
-        <span class="btn-icon">🌍</span> Globe 3D
+      <button class="gis-btn" id="btn-corridor-fast" title="Regional ADB Corridor View">
+        Regional
+      </button>
+
+      <button class="gis-btn" id="btn-22a" title="22A Restricted Land Layer">
+        22A ✓
       </button>
 
       <button class="gis-btn" id="btn-toggle-2d" title="Switch between 3D Globe and 2D GIS view">
-        <span class="btn-icon">◱</span> <span id="label-mode-2d">2D GIS</span>
+        <span id="label-mode-2d">2D GIS</span>
       </button>
 
-      <button class="gis-btn" id="btn-tilt" title="Tilt camera angle">
-        <span class="btn-icon">∡</span> Tilt
+      <button class="gis-btn" id="btn-slice" title="Building Slice Inspection Tool">
+        Slice
       </button>
 
       <div class="control-divider"></div>
@@ -49,64 +53,56 @@ export function initMapControls(containerEl, actions) {
   let isOrbitActive = false;
 
   const btnOrbit = document.getElementById('btn-orbit');
-  const btnCampus = document.getElementById('btn-campus');
-  const btnCorridor = document.getElementById('btn-corridor');
-  const btnKakinada = document.getElementById('btn-kakinada');
-  const btnGlobe = document.getElementById('btn-globe');
+  const btnReset = document.getElementById('btn-reset-view');
+  const btnCampus = document.getElementById('btn-campus-fast');
+  const btnKakinada = document.getElementById('btn-kakinada-fast');
+  const btnCorridor = document.getElementById('btn-corridor-fast');
+  const btn22a = document.getElementById('btn-22a');
   const btn2D = document.getElementById('btn-toggle-2d');
   const labelMode2D = document.getElementById('label-mode-2d');
-  const btnTilt = document.getElementById('btn-tilt');
+  const btnSlice = document.getElementById('btn-slice');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
 
   btnOrbit?.addEventListener('click', () => {
     isOrbitActive = !isOrbitActive;
-    if (isOrbitActive) btnOrbit.classList.add('active');
-    else btnOrbit.classList.remove('active');
-    actions.onToggleOrbit(isOrbitActive, (active) => {
+    if (isOrbitActive) {
+      btnOrbit.classList.add('active');
+    } else {
+      btnOrbit.classList.remove('active');
+    }
+    actions.onToggleOrbit?.(isOrbitActive, (active) => {
       isOrbitActive = active;
       if (active) btnOrbit.classList.add('active');
       else btnOrbit.classList.remove('active');
     });
   });
 
-  btnCampus?.addEventListener('click', () => {
-    isOrbitActive = false;
-    btnOrbit.classList.remove('active');
-    actions.onCampusView();
-  });
+  btnReset?.addEventListener('click', () => actions.onResetView?.());
+  btnCampus?.addEventListener('click', () => actions.onCampusView?.());
+  btnKakinada?.addEventListener('click', () => actions.onKakinadaView?.());
+  btnCorridor?.addEventListener('click', () => actions.onCorridorView?.());
 
-  btnCorridor?.addEventListener('click', () => {
-    isOrbitActive = false;
-    btnOrbit.classList.remove('active');
-    actions.onCorridorView();
-  });
-
-  btnKakinada?.addEventListener('click', () => {
-    isOrbitActive = false;
-    btnOrbit.classList.remove('active');
-    actions.onKakinadaView();
-  });
-
-  btnGlobe?.addEventListener('click', () => {
-    isOrbitActive = false;
-    btnOrbit.classList.remove('active');
-    actions.onGlobeView();
+  btn22a?.addEventListener('click', () => {
+    btn22a.classList.toggle('active');
   });
 
   btn2D?.addEventListener('click', () => {
     is2DMode = !is2DMode;
     if (is2DMode) {
-      labelMode2D.textContent = '3D GIS';
       btn2D.classList.add('active');
+      if (labelMode2D) labelMode2D.textContent = '3D Mode';
     } else {
-      labelMode2D.textContent = '2D GIS';
       btn2D.classList.remove('active');
+      if (labelMode2D) labelMode2D.textContent = '2D GIS';
     }
-    actions.onToggle2D(is2DMode);
+    actions.onToggle2D?.(is2DMode);
   });
 
-  btnTilt?.addEventListener('click', () => actions.onTilt());
-  btnZoomIn?.addEventListener('click', () => actions.onZoomIn());
-  btnZoomOut?.addEventListener('click', () => actions.onZoomOut());
+  btnSlice?.addEventListener('click', () => {
+    btnSlice.classList.toggle('active');
+  });
+
+  btnZoomIn?.addEventListener('click', () => actions.onZoomIn?.());
+  btnZoomOut?.addEventListener('click', () => actions.onZoomOut?.());
 }

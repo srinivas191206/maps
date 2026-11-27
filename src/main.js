@@ -1,6 +1,6 @@
 /**
- * HERO 3D GIS - Main Application Entrypoint
- * Unified: Aditya Educational Institutions (Surampalem) & Kakinada Region
+ * 3D ULPIN / HERO 3D GIS - Main Application Orchestration
+ * Seamless Architectural & Cadastral Exploration across Aditya University & Kakinada
  */
 
 import { initCesiumViewer } from './cesium.js';
@@ -14,8 +14,12 @@ import {
   setBuildingsVisibility, 
   toggleBuildingExtrusion, 
   toggleBuildingOutlines, 
-  clearBuildingSelection 
+  clearBuildingSelection,
+  selectBuilding,
+  setBuildingStyle,
+  setBuildingTransparency
 } from './layers/buildingsLayer.js';
+import { createParcelsLayer, setParcelsVisibility } from './layers/parcelsLayer.js';
 import { createRoadsLayer, setRoadsVisibility } from './layers/roadsLayer.js';
 import { 
   createTransitLayers, 
@@ -25,7 +29,6 @@ import {
 } from './layers/transitLayer.js';
 import { createWaterLayer, setWaterVisibility } from './layers/waterLayer.js';
 import { switchImageryProvider, setImageryVisibility } from './layers/imageryLayer.js';
-import { setTerrainVisibility } from './layers/terrainLayer.js';
 
 import { initLayerPanel } from './components/layerPanel.js';
 import { initBuildingPanel, showSelectedBuilding, updateAOIStats } from './components/buildingPanel.js';
@@ -41,7 +44,6 @@ import {
   flyToTarget, 
   toggleOrbit, 
   toggle2D3D, 
-  tiltView, 
   zoomIn, 
   zoomOut 
 } from './utils/cameraUtils.js';
@@ -76,16 +78,22 @@ async function startApplication() {
     const rightPanelContainer = document.getElementById('right-panel-container');
     const bottomRightContainer = document.getElementById('bottom-right-container');
 
-    initBuildingPanel(rightPanelContainer, () => {
-      clearBuildingSelection();
-      updateParcelContext(null);
-    });
+    initBuildingPanel(
+      rightPanelContainer, 
+      () => {
+        clearBuildingSelection();
+        updateParcelContext(null);
+      },
+      () => {
+        flyToKakinadaCity(viewer);
+      }
+    );
 
     initParcelContextPanel(bottomRightContainer);
 
     // 3. Load Unified Geospatial Datasets (Aditya + Kakinada)
     if (loadingText) loadingText.textContent = 'Loading Unified Regional Datasets...';
-    if (loadingSub) loadingSub.textContent = 'Extracting 3,433 buildings, ADB Highway corridor, bus hubs & hospitals...';
+    if (loadingSub) loadingSub.textContent = 'Extracting 3,432 buildings, surface parcels & infrastructure...';
 
     const [buildingsData, roadsData, waterData] = await Promise.all([
       loadUnifiedBuildings((prog) => {
@@ -95,22 +103,25 @@ async function startApplication() {
       loadWaterBodies()
     ]);
 
-    // 4. Render 3D Buildings Layer (Aditya Bhavans + Kakinada City)
+    // 4. Render Surface Parcels Layer (Cadastral ground property boundaries)
+    await createParcelsLayer(viewer, buildingsData);
+
+    // 5. Render 3D Architectural Buildings Layer
     const buildingsResult = await createBuildingsLayer(viewer, buildingsData, (selectedBuilding) => {
       showSelectedBuilding(selectedBuilding);
       updateParcelContext(selectedBuilding);
     });
 
-    // 5. Render Highways & Regional Road Network (including ADB 4-Lane Expressway)
+    // 6. Render Highways & Regional Road Network (ADB Expressway + Urban streets)
     await createRoadsLayer(viewer, roadsData);
 
-    // 6. Render Transit Facilities: Railway lines, Stations, Bus stands, Hospitals
+    // 7. Render Transit Facilities: Railway Stations, Bus Stands, Hospitals
     await createTransitLayers(viewer, (facility) => {
       showSelectedBuilding(facility);
       updateParcelContext(facility);
     });
 
-    // 7. Render Coastal Waters & Bay
+    // 8. Render Water Bodies
     if (waterData && waterData.features && waterData.features.length > 0) {
       await createWaterLayer(viewer, waterData);
     }
@@ -121,15 +132,18 @@ async function startApplication() {
     updateAOIStats(bCount, rCount);
 
     if (bottomBuildingBadge) {
-      bottomBuildingBadge.textContent = `${bCount.toLocaleString()} 3D Buildings & Bhavans`;
+      bottomBuildingBadge.textContent = `${bCount.toLocaleString()} 3D buildings`;
     }
 
-    // 8. Initialize Left Layer Management Panel
+    // 9. Initialize Left Layer Management & Appearance Panel
     const leftPanelContainer = document.getElementById('left-panel-container');
     initLayerPanel(leftPanelContainer, {
+      onToggleParcels: (show) => setParcelsVisibility(show),
       onToggleBuildings: (show) => setBuildingsVisibility(show),
       onToggleExtrusion: (extruded) => toggleBuildingExtrusion(extruded),
       onToggleOutlines: (outlines) => toggleBuildingOutlines(outlines),
+      onSetBuildingStyle: (style) => setBuildingStyle(style),
+      onSetTransparency: (alpha) => setBuildingTransparency(alpha),
       onToggleRoads: (show) => setRoadsVisibility(show),
       onToggleRailways: (show) => setRailwaysVisibility(show),
       onToggleBusStands: (show) => setBusStandsVisibility(show),
@@ -139,13 +153,13 @@ async function startApplication() {
       onSwitchImagery: (type) => switchImageryProvider(viewer, type)
     });
 
-    // 9. Initialize Top Search Bar
+    // 10. Initialize Top Search Bar
     const searchContainer = document.getElementById('search-container');
     initSearchPanel(searchContainer, (target) => {
-      flyToTarget(viewer, target.longitude, target.latitude, 550);
+      flyToTarget(viewer, target.longitude, target.latitude, 220);
     });
 
-    // 10. Initialize Bottom Floating Map Controls
+    // 11. Initialize Bottom Floating Map Controls
     const controlsContainer = document.getElementById('floating-controls-container');
     initMapControls(controlsContainer, {
       onToggleOrbit: (active, cb) => toggleOrbit(viewer, cb),
@@ -155,12 +169,11 @@ async function startApplication() {
       onGlobeView: () => flyToGlobeView(viewer),
       onResetView: () => flyToAdityaCampus(viewer),
       onToggle2D: (is2D) => toggle2D3D(viewer, is2D),
-      onTilt: () => tiltView(viewer),
       onZoomIn: () => zoomIn(viewer),
       onZoomOut: () => zoomOut(viewer)
     });
 
-    // 11. Fullscreen toggle button
+    // 12. Fullscreen toggle button
     document.getElementById('btn-fullscreen')?.addEventListener('click', () => {
       if (!document.fullscreenElement) {
         document.documentElement.requestFullscreen().catch(err => console.warn(err));
@@ -179,6 +192,19 @@ async function startApplication() {
       flyToKakinadaCity(viewer, 0);
     }
 
+    // Auto-select building if requested via URL (?select=cotton or ?select=bld)
+    const selectQuery = urlParams.get('select');
+    if (selectQuery) {
+      setTimeout(() => {
+        const entities = buildingsResult.dataSource.entities.values;
+        const q = selectQuery.toLowerCase();
+        const target = entities.find(e => (e.name && e.name.toLowerCase().includes(q)) || e.id.toLowerCase().includes(q)) || entities[0];
+        if (target) {
+          selectBuilding(target, true);
+        }
+      }, 600);
+    }
+
     // Smoothly fade out loading overlay
     setTimeout(() => {
       if (loadingOverlay) {
@@ -189,7 +215,7 @@ async function startApplication() {
       }
     }, 400);
 
-    console.log("HERO 3D GIS Unified Platform initialized successfully.");
+    console.log("3D ULPIN / Property Mapper platform initialized successfully.");
   } catch (err) {
     console.error("Initialization error:", err);
     if (loadingText) loadingText.textContent = "Error initializing 3D GIS";

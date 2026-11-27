@@ -19,7 +19,7 @@ export function initSearchPanel(containerEl, onSelect) {
       <input 
         type="text" 
         id="gis-search-input" 
-        placeholder="Search landmark, road or area in Kakinada..." 
+        placeholder="Search ULPIN, address or owner..." 
         autocomplete="off"
         spellcheck="false"
       />

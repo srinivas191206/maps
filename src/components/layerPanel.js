@@ -1,162 +1,237 @@
 /**
- * Layer Management Panel
- * Controls Unified 3D Infrastructure: Buildings, Highways, Railways, Stations, Hospitals & Coastline
+ * 3D ULPIN Vertical Property Mapper - Left Layer & Control Panel
+ * Matches the reference design in Images 1, 2, 3, 4.
  */
 
-export function initLayerPanel(containerEl, callbacks) {
-  containerEl.innerHTML = `
-    <div class="hud-panel layers-panel">
-      <div class="panel-header">
-        <div class="panel-title-row">
-          <span class="panel-icon">◫</span>
-          <span class="panel-title">UNIFIED GIS LAYERS</span>
-        </div>
-        <div class="panel-subtitle">Aditya University & Kakinada Region</div>
-      </div>
+let containerElement = null;
 
-      <!-- 3D Built Infrastructure -->
-      <div class="layer-section-title">3D BUILDINGS & STRUCTURES</div>
+export function initLayerPanel(containerEl, callbacks = {}) {
+  containerElement = containerEl;
+  if (!containerElement) return;
 
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-buildings" checked>
-          <span class="slider"></span>
+  containerElement.innerHTML = `
+    <div class="hud-panel left-gis-panel">
+      <!-- LAYERS SECTION -->
+      <div class="ref-sec-header">LAYERS</div>
+
+      <div class="ref-checkbox-list">
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-parcels" checked>
+          <span class="checkmark"></span>
+          <span class="label-text">Surface parcels</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">3D Buildings & Bhavans</div>
-          <div class="layer-desc">Campus Bhavans & City Structures (3,433)</div>
-        </div>
-        <span class="layer-badge">3D</span>
-      </div>
 
-      <div class="layer-item sub-layer">
-        <label class="switch small">
-          <input type="checkbox" id="toggle-extrude" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-buildings" checked>
+          <span class="checkmark"></span>
+          <span class="label-text">Buildings</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">Height Extrusion</div>
-          <div class="layer-desc">3D vertical extrusion vs 2D footprints</div>
-        </div>
-      </div>
 
-      <div class="layer-item sub-layer">
-        <label class="switch small">
-          <input type="checkbox" id="toggle-outlines" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-streets" checked>
+          <span class="checkmark"></span>
+          <span class="label-text">Streets</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">Contour Outlines</div>
-          <div class="layer-desc">Architectural edge contours</div>
-        </div>
-      </div>
 
-      <!-- Transportation & Connectivity -->
-      <div class="layer-section-title mt-2">TRANSIT & HIGHWAYS</div>
-
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-roads" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-floors">
+          <span class="checkmark"></span>
+          <span class="label-text">Floors & units</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">National Highways & ADB Road</div>
-          <div class="layer-desc">4-lane connector & regional roads (252)</div>
-        </div>
-        <span class="layer-badge badge-warn">ADB</span>
-      </div>
 
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-railways" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-utilities">
+          <span class="checkmark"></span>
+          <span class="label-text">Underground utilities</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">Railway Stations</div>
-          <div class="layer-desc">Samalkot Jn, Kakinada Town & Port</div>
-        </div>
-        <span class="layer-badge badge-mesh">RAIL</span>
-      </div>
 
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-bus-stands" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-dem">
+          <span class="checkmark"></span>
+          <span class="label-text">DEM / terrain</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">Bus Stations & Terminals</div>
-          <div class="layer-desc">APSRTC Complex & Campus Bus Hub</div>
-        </div>
-      </div>
 
-      <!-- Essential Public Services -->
-      <div class="layer-section-title mt-2">HEALTHCARE & WATER</div>
-
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-hospitals" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-basemap" checked>
+          <span class="checkmark"></span>
+          <span class="label-text">Basemap</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">Hospitals & Trauma Care</div>
-          <div class="layer-desc">GGH, Medicover, Apollo & Campus Clinic</div>
-        </div>
-        <span class="layer-badge badge-warn">HOSP</span>
-      </div>
 
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-water" checked>
-          <span class="slider"></span>
+        <label class="ref-check-label">
+          <input type="checkbox" id="check-restricted">
+          <span class="checkmark"></span>
+          <span class="label-text">22A restricted land</span>
         </label>
-        <div class="layer-info">
-          <div class="layer-label">Water Bodies & Coastline</div>
-          <div class="layer-desc">Kakinada Bay, Salt Creek & Canals</div>
+      </div>
+
+      <!-- BUILDINGS STYLE TOGGLE -->
+      <div class="ref-sec-header mt-3">Buildings</div>
+      <div class="ref-segmented-control">
+        <button class="btn-segment active" id="btn-mode-schematic">Schematic</button>
+        <button class="btn-segment" id="btn-mode-photoreal">Photoreal</button>
+      </div>
+
+      <!-- IMAGERY SELECTOR -->
+      <div class="ref-sec-header mt-3">Imagery</div>
+      <div class="ref-select-wrap">
+        <select class="ref-dropdown" id="select-imagery-ref">
+          <option value="esri" selected>Esri World Imagery</option>
+          <option value="osm">OpenStreetMap Standard</option>
+          <option value="carto">CartoDB Dark Matter</option>
+        </select>
+      </div>
+
+      <!-- TONE TOGGLE -->
+      <div class="ref-sec-header mt-3">Tone</div>
+      <div class="ref-segmented-control">
+        <button class="btn-segment" id="btn-tone-natural">Natural</button>
+        <button class="btn-segment active" id="btn-tone-dark">GIS dark</button>
+      </div>
+
+      <!-- SUN / SHADOWS -->
+      <div class="ref-slider-group mt-3">
+        <div class="ref-slider-head">
+          <span>Sun</span>
+          <span class="num-val" id="val-sun-display">12:00</span>
+        </div>
+        <input type="range" min="6" max="18" value="12" step="0.5" class="ref-slider-input" id="range-sun-input">
+        <div class="ref-sub-hint">
+          <span>Shadows on - buildings only</span>
+          <button class="btn-pill-action" id="btn-noon-preset">Noon</button>
         </div>
       </div>
 
-      <!-- Basemap Settings -->
-      <div class="layer-section-title mt-2">SATELLITE BASEMAP</div>
+      <!-- EXPLODE -->
+      <div class="ref-slider-group mt-2">
+        <div class="ref-slider-head">
+          <span>Explode</span>
+          <span class="num-val" id="val-explode-display">0%</span>
+        </div>
+        <input type="range" min="0" max="100" value="0" class="ref-slider-input" id="range-explode-input">
+      </div>
 
-      <div class="layer-item">
-        <label class="switch">
-          <input type="checkbox" id="toggle-imagery" checked>
-          <span class="slider"></span>
-        </label>
-        <div class="layer-info">
-          <div class="layer-label">Satellite Imagery</div>
-          <div class="layer-desc">High-Res Esri World Satellite</div>
+      <!-- TRANSPARENCY -->
+      <div class="ref-slider-group mt-2">
+        <div class="ref-slider-head">
+          <span>Transparency</span>
+          <span class="num-val" id="val-transparency-display">12%</span>
+        </div>
+        <input type="range" min="0" max="100" value="12" class="ref-slider-input" id="range-transparency-input">
+      </div>
+
+      <!-- SLICE SECTION -->
+      <div class="ref-slider-group mt-3">
+        <div class="ref-slider-head">
+          <span>Slice</span>
+          <span class="num-val" id="val-slice-mode">off</span>
+        </div>
+        <div class="ref-segmented-control mt-1">
+          <button class="btn-segment" id="btn-slice-ew">E–W</button>
+          <button class="btn-segment" id="btn-slice-ns">N–S</button>
+        </div>
+        <div class="ref-slider-head mt-2">
+          <span>Slice position</span>
+          <span class="num-val" id="val-slice-pos-display">0%</span>
+        </div>
+        <input type="range" min="0" max="100" value="0" class="ref-slider-input" id="range-slice-input">
+        <div class="ref-sub-hint-text">
+          Section the active building. Turns Explode off.
         </div>
       </div>
 
-      <div class="layer-item sub-layer">
-        <div class="layer-info full-width">
-          <select id="select-imagery-source" class="gis-select">
-            <option value="esri" selected>Esri World Satellite</option>
-            <option value="osm">OpenStreetMap Standard</option>
-            <option value="carto">CartoDB Dark Matter</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="provenance-box">
-        <span class="provenance-title">UNIFIED REGIONAL SPATIAL DATA</span>
-        <p class="provenance-text">
-          Aditya Surampalem campus buildings, railway networks, bus complexes, hospitals and Kakinada urban footprints unified into a single coordinate system (WGS84).
-        </p>
+      <!-- VIEW TOGGLE -->
+      <div class="ref-sec-header mt-3">View</div>
+      <div class="ref-segmented-control">
+        <button class="btn-segment active" id="btn-view-mode-3d">3D</button>
+        <button class="btn-segment" id="btn-view-mode-2d">2D</button>
+        <button class="btn-segment" id="btn-view-mode-split">Split</button>
       </div>
     </div>
   `;
 
-  // Attach event listeners
-  document.getElementById('toggle-buildings')?.addEventListener('change', (e) => callbacks.onToggleBuildings(e.target.checked));
-  document.getElementById('toggle-extrude')?.addEventListener('change', (e) => callbacks.onToggleExtrusion(e.target.checked));
-  document.getElementById('toggle-outlines')?.addEventListener('change', (e) => callbacks.onToggleOutlines(e.target.checked));
-  document.getElementById('toggle-roads')?.addEventListener('change', (e) => callbacks.onToggleRoads(e.target.checked));
-  document.getElementById('toggle-railways')?.addEventListener('change', (e) => callbacks.onToggleRailways(e.target.checked));
-  document.getElementById('toggle-bus-stands')?.addEventListener('change', (e) => callbacks.onToggleBusStands(e.target.checked));
-  document.getElementById('toggle-hospitals')?.addEventListener('change', (e) => callbacks.onToggleHospitals(e.target.checked));
-  document.getElementById('toggle-water')?.addEventListener('change', (e) => callbacks.onToggleWater(e.target.checked));
-  document.getElementById('toggle-imagery')?.addEventListener('change', (e) => callbacks.onToggleImagery(e.target.checked));
-  document.getElementById('select-imagery-source')?.addEventListener('change', (e) => callbacks.onSwitchImagery(e.target.value));
+  // Hook up event listeners
+  const checkParcels = document.getElementById('check-parcels');
+  checkParcels?.addEventListener('change', (e) => callbacks.onToggleParcels?.(e.target.checked));
+
+  const checkBuildings = document.getElementById('check-buildings');
+  checkBuildings?.addEventListener('change', (e) => callbacks.onToggleBuildings?.(e.target.checked));
+
+  const checkStreets = document.getElementById('check-streets');
+  checkStreets?.addEventListener('change', (e) => callbacks.onToggleRoads?.(e.target.checked));
+
+  const checkBasemap = document.getElementById('check-basemap');
+  checkBasemap?.addEventListener('change', (e) => callbacks.onToggleImagery?.(e.target.checked));
+
+  // Style Mode: Schematic vs Photoreal
+  const btnSchematic = document.getElementById('btn-mode-schematic');
+  const btnPhotoreal = document.getElementById('btn-mode-photoreal');
+  btnSchematic?.addEventListener('click', () => {
+    btnSchematic.classList.add('active');
+    btnPhotoreal.classList.remove('active');
+    callbacks.onSetBuildingStyle?.('schematic');
+  });
+  btnPhotoreal?.addEventListener('click', () => {
+    btnPhotoreal.classList.add('active');
+    btnSchematic.classList.remove('active');
+    callbacks.onSetBuildingStyle?.('photoreal');
+  });
+
+  // Imagery select
+  const selectImagery = document.getElementById('select-imagery-ref');
+  selectImagery?.addEventListener('change', (e) => callbacks.onSwitchImagery?.(e.target.value));
+
+  // Tone
+  const btnToneNatural = document.getElementById('btn-tone-natural');
+  const btnToneDark = document.getElementById('btn-tone-dark');
+  btnToneNatural?.addEventListener('click', () => {
+    btnToneNatural.classList.add('active');
+    btnToneDark.classList.remove('active');
+    callbacks.onSetTone?.('natural');
+  });
+  btnToneDark?.addEventListener('click', () => {
+    btnToneDark.classList.add('active');
+    btnToneNatural.classList.remove('active');
+    callbacks.onSetTone?.('dark');
+  });
+
+  // Transparency slider
+  const rangeTrans = document.getElementById('range-transparency-input');
+  const valTrans = document.getElementById('val-transparency-display');
+  rangeTrans?.addEventListener('input', (e) => {
+    const v = e.target.value;
+    if (valTrans) valTrans.textContent = `${v}%`;
+    callbacks.onSetTransparency?.(parseInt(v));
+  });
+
+  // Sun slider
+  const rangeSun = document.getElementById('range-sun-input');
+  const valSun = document.getElementById('val-sun-display');
+  rangeSun?.addEventListener('input', (e) => {
+    const v = parseFloat(e.target.value);
+    const hrs = Math.floor(v);
+    const mins = (v % 1) * 60;
+    if (valSun) valSun.textContent = `${hrs.toString().padStart(2, '0')}:${mins.toString().padStart(2, '0')}`;
+  });
+
+  document.getElementById('btn-noon-preset')?.addEventListener('click', () => {
+    if (rangeSun) rangeSun.value = '12';
+    if (valSun) valSun.textContent = '12:00';
+  });
+
+  // View: 3D vs 2D
+  const btn3D = document.getElementById('btn-view-mode-3d');
+  const btn2D = document.getElementById('btn-view-mode-2d');
+  const btnSplit = document.getElementById('btn-view-mode-split');
+  btn3D?.addEventListener('click', () => {
+    btn3D.classList.add('active');
+    btn2D?.classList.remove('active');
+    btnSplit?.classList.remove('active');
+    callbacks.onToggle2D?.(false);
+  });
+  btn2D?.addEventListener('click', () => {
+    btn2D.classList.add('active');
+    btn3D?.classList.remove('active');
+    btnSplit?.classList.remove('active');
+    callbacks.onToggle2D?.(true);
+  });
 }
