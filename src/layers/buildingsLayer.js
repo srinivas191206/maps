@@ -95,14 +95,13 @@ export async function createBuildingsLayer(viewer, geojsonData, onSelectCallback
       name: props.name || `Building ${props.id || index}`,
       polygon: {
         hierarchy: Cesium.Cartesian3.fromDegreesArray(flatCoords),
-        extrudedHeight: isExtruded ? height : 0,
-        height: 0,
+        height: 0.0,
+        extrudedHeight: isExtruded ? height : 0.0,
         material: baseColor,
         outline: showOutlines,
         outlineColor: outlineColor,
         outlineWidth: 2.0,
-        shadows: Cesium.ShadowMode.ENABLED,
-        classificationType: Cesium.ClassificationType.BOTH
+        shadows: Cesium.ShadowMode.ENABLED
       },
       properties: new Cesium.PropertyBag({
         id: props.id || index,
@@ -184,12 +183,18 @@ function setupBuildingPicker(viewer) {
   handler.setInputAction((movement) => {
     const pickedObject = viewer.scene.pick(movement.position);
 
-    if (Cesium.defined(pickedObject) && pickedObject.id && pickedObject.id.properties) {
-      const entity = pickedObject.id;
-      selectBuilding(entity, true);
-    } else {
-      clearBuildingSelection();
+    if (Cesium.defined(pickedObject) && pickedObject.id) {
+      let entity = pickedObject.id;
+      if (entity.id && typeof entity.id === 'string' && entity.id.startsWith('label-')) {
+        const targetId = entity.id.replace('label-', '');
+        entity = buildingEntitiesMap.get(targetId) || entity;
+      }
+      if (entity && entity.polygon) {
+        selectBuilding(entity, true);
+        return;
+      }
     }
+    clearBuildingSelection();
   }, Cesium.ScreenSpaceEventType.LEFT_CLICK);
 }
 
@@ -200,6 +205,8 @@ export function selectBuilding(entity, shouldFlyTo = false) {
   if (selectedEntity && selectedEntity.polygon) {
     selectedEntity.polygon.material = originalMaterial;
     selectedEntity.polygon.outlineColor = originalOutlineColor;
+    const prevLabel = labelsDataSource?.entities.getById(`label-${selectedEntity.id}`);
+    if (prevLabel) prevLabel.show = true;
   }
   if (detailDataSource) {
     detailDataSource.entities.removeAll();
@@ -212,6 +219,10 @@ export function selectBuilding(entity, shouldFlyTo = false) {
     return;
   }
 
+  // Hide label on selected building so roof utilities are crystal clear
+  const curLabel = labelsDataSource?.entities.getById(`label-${selectedEntity.id}`);
+  if (curLabel) curLabel.show = false;
+
   originalMaterial = selectedEntity.polygon.material;
   originalOutlineColor = selectedEntity.polygon.outlineColor;
 
@@ -222,23 +233,24 @@ export function selectBuilding(entity, shouldFlyTo = false) {
   const centroid = rawProps.centroid ? rawProps.centroid.getValue() : [82.2450, 16.9850];
   const ring = rawProps.ringCoordinates ? rawProps.ringCoordinates.getValue() : [];
 
-  // 1. Highlight building with the architectural window texture & white roof
-  if (!photorealTextureUrl) {
-    photorealTextureUrl = createBuildingFacadeTexture({ floors: levels, windowsPerFloor: 8 });
+  // 1. Highlight selected building with architectural charcoal facade and white contours
+  if (photorealTextureUrl) {
+    selectedEntity.polygon.material = new Cesium.ImageMaterialProperty({
+      image: photorealTextureUrl,
+      repeat: new Cesium.Cartesian2(4.0, 1.0)
+    });
+  } else {
+    selectedEntity.polygon.material = Cesium.Color.fromCssColorString('#282c35').withAlpha(0.98);
   }
-  selectedEntity.polygon.material = new Cesium.ImageMaterialProperty({
-    image: photorealTextureUrl,
-    repeat: new Cesium.Cartesian2(4.0, 1.0)
-  });
   selectedEntity.polygon.outlineColor = Cesium.Color.WHITE;
   selectedEntity.polygon.outlineWidth = 2.5;
 
   // 2. Highlight Cadastral Parcel outline on ground
   highlightParcel(buildingId);
 
-  // 3. Add Architectural Balconies & Rooftop Utilities (Images 2 & 4)
+  // 3. Add Architectural Balconies & Rooftop Utilities (Images 2, 4 & user upload)
   if (ring && ring.length >= 3 && detailDataSource) {
-    // A) White Roof Slab Cap
+    // A) White Roof Slab Cap sitting on top of walls
     const flatCoords = [];
     for (const pt of ring) {
       flatCoords.push(pt[0], pt[1]);
@@ -248,20 +260,20 @@ export function selectBuilding(entity, shouldFlyTo = false) {
       polygon: {
         hierarchy: Cesium.Cartesian3.fromDegreesArray(flatCoords),
         height: height,
-        material: Cesium.Color.fromCssColorString('#f8fafc'), // solid architectural white roof slab
+        extrudedHeight: height + 0.6,
+        material: Cesium.Color.fromCssColorString('#ffffff'), // solid architectural white roof slab
         outline: true,
         outlineColor: Cesium.Color.fromCssColorString('#94a3b8'),
         outlineWidth: 2
       }
     });
 
-    // B) Rooftop Elevator Penthouse (Cube) & Water Tank (Cylinder)
-    const roofCenter = Cesium.Cartesian3.fromDegrees(centroid[0], centroid[1], height + 1.8);
+    // B) Rooftop Elevator Penthouse (Cube) & Water Tank (Cylinder) with Antenna
     detailDataSource.entities.add({
       id: `rooftop-penthouse-${buildingId}`,
-      position: Cesium.Cartesian3.fromDegrees(centroid[0] - 0.00004, centroid[1] + 0.00003, height + 1.8),
+      position: Cesium.Cartesian3.fromDegrees(centroid[0] - 0.00003, centroid[1] + 0.00003, height + 2.0),
       box: {
-        dimensions: new Cesium.Cartesian3(4.5, 4.0, 3.6),
+        dimensions: new Cesium.Cartesian3(5.5, 4.5, 3.8),
         material: Cesium.Color.fromCssColorString('#64748b'),
         outline: true,
         outlineColor: Cesium.Color.fromCssColorString('#e2e8f0')
@@ -270,58 +282,89 @@ export function selectBuilding(entity, shouldFlyTo = false) {
 
     detailDataSource.entities.add({
       id: `rooftop-tank-${buildingId}`,
-      position: Cesium.Cartesian3.fromDegrees(centroid[0] + 0.00004, centroid[1] + 0.00003, height + 1.5),
+      position: Cesium.Cartesian3.fromDegrees(centroid[0] + 0.00004, centroid[1] + 0.00003, height + 1.8),
       cylinder: {
-        length: 3.0,
-        topRadius: 1.8,
-        bottomRadius: 1.8,
+        length: 3.2,
+        topRadius: 2.0,
+        bottomRadius: 2.0,
         material: Cesium.Color.fromCssColorString('#94a3b8'),
         outline: true,
         outlineColor: Cesium.Color.fromCssColorString('#cbd5e1')
       }
     });
 
-    // C) Cantilever Floor Balcony Slabs (projecting white horizontal ledges)
-    const floorH = height / levels;
-    for (let fl = 1; fl < levels; fl++) {
-      const slabH = fl * floorH;
-      const balconyCoords = [];
-      const scale = 1.04; // subtle outward balcony protrusion
-      for (const [bx, by] of ring.slice(0, 3)) {
-        const px = centroid[0] + (bx - centroid[0]) * scale;
-        const py = centroid[1] + (by - centroid[1]) * scale;
-        balconyCoords.push(px, py);
+    detailDataSource.entities.add({
+      id: `rooftop-antenna-${buildingId}`,
+      polyline: {
+        positions: Cesium.Cartesian3.fromDegreesArrayHeights([
+          centroid[0] - 0.00003, centroid[1] + 0.00003, height + 3.8,
+          centroid[0] - 0.00003, centroid[1] + 0.00003, height + 6.2
+        ]),
+        width: 3.0,
+        material: Cesium.Color.fromCssColorString('#cbd5e1')
       }
-      if (balconyCoords.length >= 4) {
-        detailDataSource.entities.add({
-          id: `balcony-${fl}-${buildingId}`,
-          polyline: {
-            positions: Cesium.Cartesian3.fromDegreesArrayHeights([
-              balconyCoords[0], balconyCoords[1], slabH,
-              balconyCoords[2], balconyCoords[3], slabH
-            ]),
-            width: 4.0,
-            material: Cesium.Color.WHITE
-          }
-        });
+    });
+
+    // C) Cantilever Floor Balcony Slabs (projecting white architectural slabs on floor levels)
+    const floorH = height / levels;
+    if (ring && ring.length >= 4) {
+      const p0 = ring[0];
+      const p1 = ring[1];
+      const dx = p1[0] - p0[0];
+      const dy = p1[1] - p0[1];
+      const len = Math.sqrt(dx * dx + dy * dy);
+      if (len > 0) {
+        // Outward normal vector
+        const nx = -dy / len * 0.000028; // ~3m protrusion
+        const ny = dx / len * 0.000028;
+
+        for (let fl = 1; fl < levels; fl++) {
+          const slabZ = fl * floorH;
+          const bStart = [p0[0] + dx * 0.08, p0[1] + dy * 0.08];
+          const bEnd = [p0[0] + dx * 0.55, p0[1] + dy * 0.55];
+
+          detailDataSource.entities.add({
+            id: `balcony-${fl}-${buildingId}`,
+            polygon: {
+              hierarchy: Cesium.Cartesian3.fromDegreesArray([
+                bStart[0], bStart[1],
+                bEnd[0], bEnd[1],
+                bEnd[0] + nx, bEnd[1] + ny,
+                bStart[0] + nx, bStart[1] + ny
+              ]),
+              height: slabZ,
+              extrudedHeight: slabZ + 0.5,
+              material: Cesium.Color.WHITE,
+              outline: true,
+              outlineColor: Cesium.Color.fromCssColorString('#94a3b8'),
+              outlineWidth: 1.5
+            }
+          });
+        }
       }
     }
   }
 
-  // 4. Smooth oblique fly-to on selection (Image 2 / 4 perspective)
+  // 4. Smooth oblique camera framing on selection (Matches Gayatri Apartments in reference image)
   if (shouldFlyTo && viewerInstance && centroid) {
-    viewerInstance.camera.flyTo({
+    const area = rawProps.area ? rawProps.area.getValue() : 1500;
+    const maxDim = Math.max(Math.sqrt(area || 1500), 40);
+    const offsetDist = Math.max(maxDim * 2.2, 140.0);
+    const dLat = (offsetDist * 0.70) / 110574;
+    const dLon = (offsetDist * 0.70) / (111320 * Math.cos(centroid[1] * Math.PI / 180));
+    const camAlt = Math.max(offsetDist * 0.65, 80.0);
+
+    viewerInstance.camera.setView({
       destination: Cesium.Cartesian3.fromDegrees(
-        centroid[0] + 0.0009,
-        centroid[1] - 0.0011,
-        height + 65.0
+        centroid[0] + dLon,
+        centroid[1] - dLat,
+        camAlt
       ),
       orientation: {
-        heading: Cesium.Math.toRadians(335.0),
-        pitch: Cesium.Math.toRadians(-32.0),
+        heading: Cesium.Math.toRadians(315.0),
+        pitch: Cesium.Math.toRadians(-22.0),
         roll: 0.0
-      },
-      duration: 1.2
+      }
     });
   }
 
@@ -369,6 +412,8 @@ export function clearBuildingSelection() {
   if (selectedEntity && selectedEntity.polygon) {
     selectedEntity.polygon.material = originalMaterial;
     selectedEntity.polygon.outlineColor = originalOutlineColor;
+    const prevLabel = labelsDataSource?.entities.getById(`label-${selectedEntity.id}`);
+    if (prevLabel) prevLabel.show = true;
     selectedEntity = null;
   }
   if (detailDataSource) {

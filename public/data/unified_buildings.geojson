@@ -4,1264 +4,18 @@
   "features": [
     {
       "type": "Feature",
-      "id": "aditya-COTTON",
+      "id": "aditya-osm-1324023948",
       "properties": {
-        "id": "aditya-COTTON",
-        "name": "Cotton Bhavan",
-        "zone": "Aditya University, Surampalem",
-        "building": "administrative",
-        "height": 18,
-        "height_source": "architectural_blueprint",
-        "levels": 5,
-        "description": "Central Administrative Headquarters, Chairman Chambers & Principal Office",
-        "centroid": [
-          82.06686,
-          17.08799
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Cotton Bhavan",
-          "building:levels": "5",
-          "height": "18",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.066535,
-              17.087765
-            ],
-            [
-              82.06718500000001,
-              17.087765
-            ],
-            [
-              82.06718500000001,
-              17.088215
-            ],
-            [
-              82.066535,
-              17.088215
-            ],
-            [
-              82.066535,
-              17.087765
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-TEMPLE",
-      "properties": {
-        "id": "aditya-TEMPLE",
-        "name": "Hanuman Temple",
-        "zone": "Aditya University, Surampalem",
-        "building": "religious",
-        "height": 9,
-        "height_source": "architectural_blueprint",
-        "levels": 1,
-        "description": "Campus Sri Hanuman Temple & Spiritual Center",
-        "centroid": [
-          82.06738,
-          17.08745
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Hanuman Temple",
-          "building:levels": "1",
-          "height": "9",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06724,
-              17.087325
-            ],
-            [
-              82.06752,
-              17.087325
-            ],
-            [
-              82.06752,
-              17.087575
-            ],
-            [
-              82.06724,
-              17.087575
-            ],
-            [
-              82.06724,
-              17.087325
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-THUB",
-      "properties": {
-        "id": "aditya-THUB",
-        "name": "Technical Hub (T-Hub)",
-        "zone": "Aditya University, Surampalem",
-        "building": "innovation",
-        "height": 16,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Premier Corporate Incubation, AI/ML Labs & Industry Certification Center",
-        "centroid": [
-          82.0688,
-          17.08725
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Technical Hub (T-Hub)",
-          "building:levels": "4",
-          "height": "16",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06842499999999,
-              17.087040000000002
-            ],
-            [
-              82.069175,
-              17.087040000000002
-            ],
-            [
-              82.069175,
-              17.08746
-            ],
-            [
-              82.06842499999999,
-              17.08746
-            ],
-            [
-              82.06842499999999,
-              17.087040000000002
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-PETROLEUM",
-      "properties": {
-        "id": "aditya-PETROLEUM",
+        "id": "aditya-1324023948",
+        "osm_id": 1324023948,
         "name": "Petroleum Technology Building (AEC)",
+        "code": "PETROLEUM",
         "zone": "Aditya University, Surampalem",
         "building": "academic",
         "height": 15,
-        "height_source": "architectural_blueprint",
+        "height_source": "architectural_survey",
         "levels": 4,
         "description": "Department of Petroleum Technology, Petrochemical Labs & Drilling Simulators",
-        "centroid": [
-          82.06675,
-          17.0898
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Petroleum Technology Building (AEC)",
-          "building:levels": "4",
-          "height": "15",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06641,
-              17.08956
-            ],
-            [
-              82.06709,
-              17.08956
-            ],
-            [
-              82.06709,
-              17.090040000000002
-            ],
-            [
-              82.06641,
-              17.090040000000002
-            ],
-            [
-              82.06641,
-              17.08956
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-ADITYA_UNIV",
-      "properties": {
-        "id": "aditya-ADITYA_UNIV",
-        "name": "Aditya University Administrative Tower",
-        "zone": "Aditya University, Surampalem",
-        "building": "university",
-        "height": 22,
-        "height_source": "architectural_blueprint",
-        "levels": 6,
-        "description": "Aditya University Main Tower, Academic Senate & Vice-Chancellor Directorate",
-        "centroid": [
-          82.0674,
-          17.09089
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Aditya University Administrative Tower",
-          "building:levels": "6",
-          "height": "22",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.066975,
-              17.090615000000003
-            ],
-            [
-              82.06782500000001,
-              17.090615000000003
-            ],
-            [
-              82.06782500000001,
-              17.091165
-            ],
-            [
-              82.066975,
-              17.091165
-            ],
-            [
-              82.066975,
-              17.090615000000003
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-POLYTECHNIC",
-      "properties": {
-        "id": "aditya-POLYTECHNIC",
-        "name": "Aditya Polytechnic Colleges Block",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 15,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Diploma in Engineering, Vocational Training & Heavy Machine Workshops",
-        "centroid": [
-          82.071,
-          17.09065
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Aditya Polytechnic Colleges Block",
-          "building:levels": "4",
-          "height": "15",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.07061,
-              17.0904
-            ],
-            [
-              82.07139,
-              17.0904
-            ],
-            [
-              82.07139,
-              17.0909
-            ],
-            [
-              82.07061,
-              17.0909
-            ],
-            [
-              82.07061,
-              17.0904
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-PHARMACY",
-      "properties": {
-        "id": "aditya-PHARMACY",
-        "name": "Aditya College of Pharmacy Block",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 15,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Faculty of Pharmaceutical Sciences, Pharmacology & Drug Formulation Labs",
-        "centroid": [
-          82.0728,
-          17.0899
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Aditya College of Pharmacy Block",
-          "building:levels": "4",
-          "height": "15",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.072425,
-              17.08965
-            ],
-            [
-              82.073175,
-              17.08965
-            ],
-            [
-              82.073175,
-              17.09015
-            ],
-            [
-              82.072425,
-              17.09015
-            ],
-            [
-              82.072425,
-              17.08965
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-PHARMACY_LABS",
-      "properties": {
-        "id": "aditya-PHARMACY_LABS",
-        "name": "Aditya Pharmacy Labs & Research Wing",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 12,
-        "height_source": "architectural_blueprint",
-        "levels": 3,
-        "description": "Pharmaceutics Pilot Plant & Analytical Instrumentation Center",
-        "centroid": [
-          82.0732,
-          17.0888
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Aditya Pharmacy Labs & Research Wing",
-          "building:levels": "3",
-          "height": "12",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.07285,
-              17.088575
-            ],
-            [
-              82.07355,
-              17.088575
-            ],
-            [
-              82.07355,
-              17.089025
-            ],
-            [
-              82.07285,
-              17.089025
-            ],
-            [
-              82.07285,
-              17.088575
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-MANGO_PARK",
-      "properties": {
-        "id": "aditya-MANGO_PARK",
-        "name": "MANGO PARK Block, ACET",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 15,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Aditya College of Engineering & Technology (ACET) Campus Block",
-        "centroid": [
-          82.0695,
-          17.09195
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "MANGO PARK Block, ACET",
-          "building:levels": "4",
-          "height": "15",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06909,
-              17.09169
-            ],
-            [
-              82.06991000000001,
-              17.09169
-            ],
-            [
-              82.06991000000001,
-              17.09221
-            ],
-            [
-              82.06909,
-              17.09221
-            ],
-            [
-              82.06909,
-              17.09169
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-NEWTON",
-      "properties": {
-        "id": "aditya-NEWTON",
-        "name": "Newton Bhavan",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 18,
-        "height_source": "architectural_blueprint",
-        "levels": 5,
-        "description": "Core Engineering Department Labs, AI Data Center & Smart Classrooms",
-        "centroid": [
-          82.0667,
-          17.09362
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Newton Bhavan",
-          "building:levels": "5",
-          "height": "18",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06634,
-              17.09338
-            ],
-            [
-              82.06706,
-              17.09338
-            ],
-            [
-              82.06706,
-              17.093860000000003
-            ],
-            [
-              82.06634,
-              17.093860000000003
-            ],
-            [
-              82.06634,
-              17.09338
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-JAMES_WATT",
-      "properties": {
-        "id": "aditya-JAMES_WATT",
-        "name": "James Watt Bhavan",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 18,
-        "height_source": "architectural_blueprint",
-        "levels": 5,
-        "description": "Mechanical Engineering Department, Robotics & Advanced Manufacturing",
-        "centroid": [
-          82.06616,
-          17.09318
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "James Watt Bhavan",
-          "building:levels": "5",
-          "height": "18",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06582,
-              17.092950000000002
-            ],
-            [
-              82.06649999999999,
-              17.092950000000002
-            ],
-            [
-              82.06649999999999,
-              17.09341
-            ],
-            [
-              82.06582,
-              17.09341
-            ],
-            [
-              82.06582,
-              17.092950000000002
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-RAMANUJAN",
-      "properties": {
-        "id": "aditya-RAMANUJAN",
-        "name": "Ramanujan Bhavan",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 18,
-        "height_source": "architectural_blueprint",
-        "levels": 5,
-        "description": "Applied Mathematics, Foundation Sciences & Computational Physics",
-        "centroid": [
-          82.06662,
-          17.09314
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Ramanujan Bhavan",
-          "building:levels": "5",
-          "height": "18",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06628,
-              17.09291
-            ],
-            [
-              82.06696,
-              17.09291
-            ],
-            [
-              82.06696,
-              17.093369999999997
-            ],
-            [
-              82.06628,
-              17.093369999999997
-            ],
-            [
-              82.06628,
-              17.09291
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-KL_RAO",
-      "properties": {
-        "id": "aditya-KL_RAO",
-        "name": "K.L. Rao Bhavan",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 18,
-        "height_source": "architectural_blueprint",
-        "levels": 5,
-        "description": "Civil Engineering Department, Structural Testing & Concrete Labs",
-        "centroid": [
-          82.06627,
-          17.08829
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "K.L. Rao Bhavan",
-          "building:levels": "5",
-          "height": "18",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.065945,
-              17.088070000000002
-            ],
-            [
-              82.066595,
-              17.088070000000002
-            ],
-            [
-              82.066595,
-              17.08851
-            ],
-            [
-              82.065945,
-              17.08851
-            ],
-            [
-              82.065945,
-              17.088070000000002
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-RATAN_TATA",
-      "properties": {
-        "id": "aditya-RATAN_TATA",
-        "name": "Ratan Tata Bhavan",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 18,
-        "height_source": "architectural_blueprint",
-        "levels": 5,
-        "description": "Electrical & Electronics Engineering, Embedded Systems & IoT Wings",
-        "centroid": [
-          82.06632,
-          17.08782
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Ratan Tata Bhavan",
-          "building:levels": "5",
-          "height": "18",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.065995,
-              17.087600000000002
-            ],
-            [
-              82.06664500000001,
-              17.087600000000002
-            ],
-            [
-              82.06664500000001,
-              17.08804
-            ],
-            [
-              82.065995,
-              17.08804
-            ],
-            [
-              82.065995,
-              17.087600000000002
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-POLAVARAM_MODEL",
-      "properties": {
-        "id": "aditya-POLAVARAM_MODEL",
-        "name": "Polavaram Project Model Pavilion",
-        "zone": "Aditya University, Surampalem",
-        "building": "exhibition",
-        "height": 10,
-        "height_source": "architectural_blueprint",
-        "levels": 2,
-        "description": "Full-scale Hydraulic Working Model of the National Polavaram Irrigation Dam",
-        "centroid": [
-          82.0658,
-          17.0952
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Polavaram Project Model Pavilion",
-          "building:levels": "2",
-          "height": "10",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.0655,
-              17.095
-            ],
-            [
-              82.06609999999999,
-              17.095
-            ],
-            [
-              82.06609999999999,
-              17.095399999999998
-            ],
-            [
-              82.0655,
-              17.095399999999998
-            ],
-            [
-              82.0655,
-              17.095
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BRIDGE_COMPLEX",
-      "properties": {
-        "id": "aditya-BRIDGE_COMPLEX",
-        "name": "Aditya Bridge Complex",
-        "zone": "Aditya University, Surampalem",
-        "building": "infrastructure",
-        "height": 8,
-        "height_source": "architectural_blueprint",
-        "levels": 2,
-        "description": "Lake View Overpass & Campus Gateway Promenade",
-        "centroid": [
-          82.0694,
-          17.0955
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Aditya Bridge Complex",
-          "building:levels": "2",
-          "height": "8",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.069175,
-              17.095375
-            ],
-            [
-              82.069625,
-              17.095375
-            ],
-            [
-              82.069625,
-              17.095625000000002
-            ],
-            [
-              82.069175,
-              17.095625000000002
-            ],
-            [
-              82.069175,
-              17.095375
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BLOCK_A",
-      "properties": {
-        "id": "aditya-BLOCK_A",
-        "name": "A Block Lecture Theatre",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 14,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Undergraduate Lecture Theatres & Faculty Chambers",
-        "centroid": [
-          82.06886,
-          17.09172
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "A Block Lecture Theatre",
-          "building:levels": "4",
-          "height": "14",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.068585,
-              17.09152
-            ],
-            [
-              82.069135,
-              17.09152
-            ],
-            [
-              82.069135,
-              17.09192
-            ],
-            [
-              82.068585,
-              17.09192
-            ],
-            [
-              82.068585,
-              17.09152
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BLOCK_B",
-      "properties": {
-        "id": "aditya-BLOCK_B",
-        "name": "B Block Academic Wing",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 14,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Department Classrooms & Tutorial Study Rooms",
-        "centroid": [
-          82.06944,
-          17.09176
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "B Block Academic Wing",
-          "building:levels": "4",
-          "height": "14",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.069165,
-              17.09156
-            ],
-            [
-              82.069715,
-              17.09156
-            ],
-            [
-              82.069715,
-              17.09196
-            ],
-            [
-              82.069165,
-              17.09196
-            ],
-            [
-              82.069165,
-              17.09156
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BLOCK_C",
-      "properties": {
-        "id": "aditya-BLOCK_C",
-        "name": "C Block Computing Complex",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 14,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "High-Performance Computing Laboratories & Multimedia Center",
-        "centroid": [
-          82.06884,
-          17.09222
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "C Block Computing Complex",
-          "building:levels": "4",
-          "height": "14",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06856499999999,
-              17.09202
-            ],
-            [
-              82.069115,
-              17.09202
-            ],
-            [
-              82.069115,
-              17.09242
-            ],
-            [
-              82.06856499999999,
-              17.09242
-            ],
-            [
-              82.06856499999999,
-              17.09202
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BLOCK_D",
-      "properties": {
-        "id": "aditya-BLOCK_D",
-        "name": "D Block Seminar Centre",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 14,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Departmental Seminar Halls & Research Scholar Chambers",
-        "centroid": [
-          82.06939,
-          17.09227
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "D Block Seminar Centre",
-          "building:levels": "4",
-          "height": "14",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.069115,
-              17.09207
-            ],
-            [
-              82.069665,
-              17.09207
-            ],
-            [
-              82.069665,
-              17.09247
-            ],
-            [
-              82.069115,
-              17.09247
-            ],
-            [
-              82.069115,
-              17.09207
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BLOCK_E",
-      "properties": {
-        "id": "aditya-BLOCK_E",
-        "name": "E Block Examination & Auditorium",
-        "zone": "Aditya University, Surampalem",
-        "building": "academic",
-        "height": 14,
-        "height_source": "architectural_blueprint",
-        "levels": 4,
-        "description": "Air-Conditioned Convention Auditorium & Central Examination Wing",
-        "centroid": [
-          82.06935,
-          17.09282
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "E Block Examination & Auditorium",
-          "building:levels": "4",
-          "height": "14",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06906,
-              17.09261
-            ],
-            [
-              82.06964,
-              17.09261
-            ],
-            [
-              82.06964,
-              17.09303
-            ],
-            [
-              82.06906,
-              17.09303
-            ],
-            [
-              82.06906,
-              17.09261
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-GIRLS_HOSTEL",
-      "properties": {
-        "id": "aditya-GIRLS_HOSTEL",
-        "name": "Girls Hostel Residence Towers",
-        "zone": "Aditya University, Surampalem",
-        "building": "residential",
-        "height": 22,
-        "height_source": "architectural_blueprint",
-        "levels": 6,
-        "description": "Secure On-Campus Residential Complex with Dining & Study Halls",
-        "centroid": [
-          82.06821,
-          17.09168
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Girls Hostel Residence Towers",
-          "building:levels": "6",
-          "height": "22",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06788499999999,
-              17.09143
-            ],
-            [
-              82.068535,
-              17.09143
-            ],
-            [
-              82.068535,
-              17.09193
-            ],
-            [
-              82.06788499999999,
-              17.09193
-            ],
-            [
-              82.06788499999999,
-              17.09143
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-BOYS_HOSTEL",
-      "properties": {
-        "id": "aditya-BOYS_HOSTEL",
-        "name": "Boys Hostel Quarters",
-        "zone": "Aditya University, Surampalem",
-        "building": "residential",
-        "height": 22,
-        "height_source": "architectural_blueprint",
-        "levels": 6,
-        "description": "Boys On-Campus Residential Dormitory & Dining Commons",
-        "centroid": [
-          82.0705,
-          17.0942
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Boys Hostel Quarters",
-          "building:levels": "6",
-          "height": "22",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.07012499999999,
-              17.09394
-            ],
-            [
-              82.070875,
-              17.09394
-            ],
-            [
-              82.070875,
-              17.09446
-            ],
-            [
-              82.07012499999999,
-              17.09446
-            ],
-            [
-              82.07012499999999,
-              17.09394
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "aditya-CAMPUS_HOSPITAL",
-      "properties": {
-        "id": "aditya-CAMPUS_HOSPITAL",
-        "name": "Aditya Campus Health Care & Emergency Hospital",
-        "zone": "Aditya University, Surampalem",
-        "building": "hospital",
-        "height": 9,
-        "height_source": "architectural_blueprint",
-        "levels": 2,
-        "description": "24/7 First-Aid, Emergency Ward, Pharmacy & Doctor On-Call Facility",
-        "centroid": [
-          82.068,
-          17.0885
-        ],
-        "addr_district": "Kakinada District",
-        "tags": {
-          "name": "Aditya Campus Health Care & Emergency Hospital",
-          "building:levels": "2",
-          "height": "9",
-          "operator": "Aditya Educational Institutions"
-        }
-      },
-      "geometry": {
-        "type": "Polygon",
-        "coordinates": [
-          [
-            [
-              82.06775,
-              17.088325
-            ],
-            [
-              82.06824999999999,
-              17.088325
-            ],
-            [
-              82.06824999999999,
-              17.088675
-            ],
-            [
-              82.06775,
-              17.088675
-            ],
-            [
-              82.06775,
-              17.088325
-            ]
-          ]
-        ]
-      }
-    },
-    {
-      "type": "Feature",
-      "id": "osm-1324023948",
-      "properties": {
-        "id": 1324023948,
-        "name": "Campus Utility Facility",
-        "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
         "centroid": [
           82.06671762,
           17.09077142
@@ -1300,16 +54,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023949",
+      "id": "aditya-osm-1324023949",
       "properties": {
-        "id": 1324023949,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023949",
+        "osm_id": 1324023949,
+        "name": "Aditya Academic Complex",
+        "code": "ACADEMIC_COMPLEX",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Undergraduate Lecture Halls, Faculty Offices & Examination Center",
         "centroid": [
           82.06668359999999,
           17.09159306
@@ -1348,16 +104,120 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023952",
+      "id": "aditya-osm-1324023950",
       "properties": {
-        "id": 1324023952,
-        "name": "E block",
+        "id": "aditya-1324023950",
+        "osm_id": 1324023950,
+        "name": "Ramanujan Bhavan",
+        "code": "RAMANUJAN",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Applied Mathematics, Foundation Sciences & Computational Physics",
+        "centroid": [
+          82.06661506,
+          17.09313872
+        ],
+        "tags": {
+          "building": "yes",
+          "name": "Ramanujan Bhavan"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.0663641,
+              17.0934529
+            ],
+            [
+              82.0669709,
+              17.0934811
+            ],
+            [
+              82.0670003,
+              17.0926759
+            ],
+            [
+              82.0663759,
+              17.0926308
+            ],
+            [
+              82.0663641,
+              17.0934529
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-osm-1324023951",
+      "properties": {
+        "id": "aditya-1324023951",
+        "osm_id": 1324023951,
+        "name": "Newton Bhavan",
+        "code": "NEWTON",
+        "zone": "Aditya University, Surampalem",
+        "building": "academic",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Computer Science & Engineering Labs, AI Data Center & Smart Classrooms",
+        "centroid": [
+          82.06670226000001,
+          17.09362406
+        ],
+        "tags": {
+          "building": "yes",
+          "name": "Newton Bhavan"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.0665291,
+              17.0936612
+            ],
+            [
+              82.0669473,
+              17.0936725
+            ],
+            [
+              82.0669709,
+              17.0935768
+            ],
+            [
+              82.0665349,
+              17.0935486
+            ],
+            [
+              82.0665291,
+              17.0936612
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-osm-1324023952",
+      "properties": {
+        "id": "aditya-1324023952",
+        "osm_id": 1324023952,
+        "name": "Block E (Engineering)",
+        "code": "BLOCK_E",
+        "zone": "Aditya University, Surampalem",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Aditya College of Engineering & Technology Academic Block E",
         "centroid": [
           82.06935406,
           17.09281788
@@ -1397,16 +257,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023953",
+      "id": "aditya-osm-1324023953",
       "properties": {
-        "id": 1324023953,
-        "name": "D Block",
+        "id": "aditya-1324023953",
+        "osm_id": 1324023953,
+        "name": "Block D (Engineering)",
+        "code": "BLOCK_D",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Aditya College of Engineering & Technology Academic Block D",
         "centroid": [
           82.06939062000001,
           17.092272819999998
@@ -1446,16 +308,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023954",
+      "id": "aditya-osm-1324023954",
       "properties": {
-        "id": 1324023954,
-        "name": "B Block",
+        "id": "aditya-1324023954",
+        "osm_id": 1324023954,
+        "name": "Block B (Engineering)",
+        "code": "BLOCK_B",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Aditya College of Engineering & Technology Academic Block B",
         "centroid": [
           82.06944128,
           17.091758199999997
@@ -1495,16 +359,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023955",
+      "id": "aditya-osm-1324023955",
       "properties": {
-        "id": 1324023955,
-        "name": "A block",
+        "id": "aditya-1324023955",
+        "osm_id": 1324023955,
+        "name": "Block A (Engineering)",
+        "code": "BLOCK_A",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Aditya College of Engineering & Technology Academic Block A",
         "centroid": [
           82.06885572000002,
           17.09171988
@@ -1544,16 +410,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023956",
+      "id": "aditya-osm-1324023956",
       "properties": {
-        "id": 1324023956,
-        "name": "C Block",
+        "id": "aditya-1324023956",
+        "osm_id": 1324023956,
+        "name": "Block C (Engineering)",
+        "code": "BLOCK_C",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Aditya College of Engineering & Technology Academic Block C",
         "centroid": [
           82.0688404,
           17.09222326
@@ -1593,16 +461,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023957",
+      "id": "aditya-osm-1324023957",
       "properties": {
-        "id": 1324023957,
-        "name": "Girls Hostel",
+        "id": "aditya-1324023957",
+        "osm_id": 1324023957,
+        "name": "Girls Hostel Residence Towers",
+        "code": "GIRLS_HOSTEL",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "residential",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Secure In-Campus Student Residential Quarters with Dining & Recreation",
         "centroid": [
           82.0682101,
           17.091682740000003
@@ -1642,16 +512,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023958",
+      "id": "aditya-osm-1324023958",
       "properties": {
-        "id": 1324023958,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023958",
+        "osm_id": 1324023958,
+        "name": "Aditya College of Pharmacy Block",
+        "code": "PHARMACY",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Faculty of Pharmaceutical Sciences, Pharmacology & Drug Formulation Labs",
         "centroid": [
           82.07163476,
           17.08982686
@@ -1690,16 +562,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023959",
+      "id": "aditya-osm-1324023959",
       "properties": {
-        "id": 1324023959,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023959",
+        "osm_id": 1324023959,
+        "name": "Aditya Pharmacy Research Wing",
+        "code": "PHARMACY_RES",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Medicinal Chemistry, Pharmacognosy & Clinical Research Laboratories",
         "centroid": [
           82.0706743,
           17.08982276
@@ -1738,16 +612,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023960",
+      "id": "aditya-osm-1324023960",
       "properties": {
-        "id": 1324023960,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023960",
+        "osm_id": 1324023960,
+        "name": "Aditya Central Library & Seminar Block",
+        "code": "LIBRARY_SEMINAR",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Digital Knowledge Repository, Central Reading Rooms & Conference Halls",
         "centroid": [
           82.07067868000001,
           17.08906506
@@ -1786,16 +662,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023961",
+      "id": "aditya-osm-1324023961",
       "properties": {
-        "id": 1324023961,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023961",
+        "osm_id": 1324023961,
+        "name": "Aditya Polytechnic Colleges Block",
+        "code": "POLYTECHNIC",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Diploma in Engineering, Vocational Training & Heavy Machine Workshops",
         "centroid": [
           82.07045664,
           17.08795872
@@ -1834,16 +712,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023962",
+      "id": "aditya-osm-1324023962",
       "properties": {
-        "id": 1324023962,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023962",
+        "osm_id": 1324023962,
+        "name": "Aditya Polytechnic Workshops",
+        "code": "POLYTECHNIC_WS",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
+        "building": "academic",
+        "height": 11,
+        "height_source": "architectural_survey",
         "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "description": "Mechanical, Welding, Carpentry & Electrical Practical Training Units",
         "centroid": [
           82.07091403999999,
           17.08799104
@@ -1882,16 +762,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324023963",
+      "id": "aditya-osm-1324023963",
       "properties": {
-        "id": 1324023963,
-        "name": "Campus Utility Facility",
+        "id": "aditya-1324023963",
+        "osm_id": 1324023963,
+        "name": "Technical Hub (T-Hub)",
+        "code": "THUB",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "innovation",
+        "height": 16,
+        "height_source": "architectural_survey",
+        "levels": 4,
+        "description": "Premier Corporate Incubation, AI/ML Labs & Industry Certification Center",
         "centroid": [
           82.06871676,
           17.0877633
@@ -1930,16 +812,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1324024049",
+      "id": "aditya-osm-1324024049",
       "properties": {
-        "id": 1324024049,
-        "name": "Aditya Engineering college",
+        "id": "aditya-1324024049",
+        "osm_id": 1324024049,
+        "name": "Aditya University Administrative Tower",
+        "code": "ADITYA_UNIV",
         "zone": "Aditya University, Surampalem",
-        "building": "college",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "university",
+        "height": 22,
+        "height_source": "architectural_survey",
+        "levels": 6,
+        "description": "Aditya University Main Tower, Academic Senate & Vice-Chancellor Directorate",
         "centroid": [
           82.0667467,
           17.089795180000003
@@ -1979,16 +863,18 @@
     },
     {
       "type": "Feature",
-      "id": "osm-1434234667",
+      "id": "aditya-osm-1434234667",
       "properties": {
-        "id": 1434234667,
-        "name": "James watt Bhavan",
+        "id": "aditya-1434234667",
+        "osm_id": 1434234667,
+        "name": "James Watt Bhavan",
+        "code": "JAMES_WATT",
         "zone": "Aditya University, Surampalem",
-        "building": "yes",
-        "height": 12,
-        "height_source": "osm:estimated",
-        "levels": 3,
-        "description": "Campus Infrastructure & Support Unit",
+        "building": "academic",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Mechanical Engineering Department, Robotics & Advanced Manufacturing",
         "centroid": [
           82.06616103333333,
           17.093177649999998
@@ -2025,6 +911,397 @@
             [
               82.0661073,
               17.0934593
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-osm-1434240681",
+      "properties": {
+        "id": "aditya-1434240681",
+        "osm_id": 1434240681,
+        "name": "Cotton Bhavan",
+        "code": "COTTON",
+        "zone": "Aditya University, Surampalem",
+        "building": "administrative",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Central Administrative Headquarters, Chairman Chambers & Principal Office",
+        "centroid": [
+          82.06686121999999,
+          17.087989380000003
+        ],
+        "tags": {
+          "building": "yes",
+          "name": "Cotton Bhavan"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.066582,
+              17.0881505
+            ],
+            [
+              82.0666087,
+              17.0877118
+            ],
+            [
+              82.067282,
+              17.0877418
+            ],
+            [
+              82.0672514,
+              17.0881923
+            ],
+            [
+              82.066582,
+              17.0881505
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-osm-1434240682",
+      "properties": {
+        "id": "aditya-1434240682",
+        "osm_id": 1434240682,
+        "name": "Ratan Tata Bhavan",
+        "code": "RATAN_TATA",
+        "zone": "Aditya University, Surampalem",
+        "building": "academic",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Electronics & Communication Engineering, VLSI & Embedded Systems",
+        "centroid": [
+          82.06631502,
+          17.087822080000002
+        ],
+        "tags": {
+          "building": "yes",
+          "name": "Ratan Tata Bhavan"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.0661471,
+              17.0878954
+            ],
+            [
+              82.0665619,
+              17.0879201
+            ],
+            [
+              82.0665702,
+              17.0877016
+            ],
+            [
+              82.0661488,
+              17.0876979
+            ],
+            [
+              82.0661471,
+              17.0878954
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-osm-1434240683",
+      "properties": {
+        "id": "aditya-1434240683",
+        "osm_id": 1434240683,
+        "name": "K.L. Rao Bhavan",
+        "code": "KL_RAO",
+        "zone": "Aditya University, Surampalem",
+        "building": "academic",
+        "height": 18,
+        "height_source": "architectural_survey",
+        "levels": 5,
+        "description": "Civil Engineering Department, Structural Testing & Concrete Labs",
+        "centroid": [
+          82.06626708571427,
+          17.088294514285714
+        ],
+        "tags": {
+          "building": "yes",
+          "name": "K.L. Rao Bhavan"
+        }
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.0661281,
+              17.0884126
+            ],
+            [
+              82.0661541,
+              17.0879292
+            ],
+            [
+              82.0665525,
+              17.0879507
+            ],
+            [
+              82.0665179,
+              17.0884558
+            ],
+            [
+              82.0662877,
+              17.0884592
+            ],
+            [
+              82.0661012,
+              17.0884415
+            ],
+            [
+              82.0661281,
+              17.0884126
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-lm-TEMPLE",
+      "properties": {
+        "id": "aditya-TEMPLE",
+        "name": "Sri Hanuman Temple",
+        "code": "TEMPLE",
+        "zone": "Aditya University, Surampalem",
+        "building": "religious",
+        "height": 9,
+        "height_source": "architectural_model",
+        "levels": 1,
+        "description": "Campus Sri Hanuman Temple & Spiritual Center",
+        "centroid": [
+          82.06738,
+          17.08745
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.06724,
+              17.087325
+            ],
+            [
+              82.06752,
+              17.087325
+            ],
+            [
+              82.06752,
+              17.087575
+            ],
+            [
+              82.06724,
+              17.087575
+            ],
+            [
+              82.06724,
+              17.087325
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-lm-POLAVARAM",
+      "properties": {
+        "id": "aditya-POLAVARAM",
+        "name": "Polavaram Project Model Pavilion",
+        "code": "POLAVARAM",
+        "zone": "Aditya University, Surampalem",
+        "building": "engineering_model",
+        "height": 6,
+        "height_source": "architectural_model",
+        "levels": 1,
+        "description": "Hydraulic Engineering Scale Model of Polavaram Dam & Irrigation Canal System",
+        "centroid": [
+          82.0664,
+          17.0945
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.066125,
+              17.094325
+            ],
+            [
+              82.066675,
+              17.094325
+            ],
+            [
+              82.066675,
+              17.094675
+            ],
+            [
+              82.066125,
+              17.094675
+            ],
+            [
+              82.066125,
+              17.094325
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-lm-BRIDGE",
+      "properties": {
+        "id": "aditya-BRIDGE",
+        "name": "Aditya Bridge Complex",
+        "code": "BRIDGE",
+        "zone": "Aditya University, Surampalem",
+        "building": "infrastructure",
+        "height": 7,
+        "height_source": "architectural_model",
+        "levels": 1,
+        "description": "Campus Scenic Bridge & Water Body Crossing",
+        "centroid": [
+          82.0695,
+          17.0948
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.069275,
+              17.0947
+            ],
+            [
+              82.069725,
+              17.0947
+            ],
+            [
+              82.069725,
+              17.0949
+            ],
+            [
+              82.069275,
+              17.0949
+            ],
+            [
+              82.069275,
+              17.0947
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-lm-BOYS_HOSTEL",
+      "properties": {
+        "id": "aditya-BOYS_HOSTEL",
+        "name": "Boys Hostel Residence Quarters",
+        "code": "BOYS_HOSTEL",
+        "zone": "Aditya University, Surampalem",
+        "building": "residential",
+        "height": 18,
+        "height_source": "architectural_model",
+        "levels": 5,
+        "description": "In-Campus Men's Student Accommodation & Dining Facilities",
+        "centroid": [
+          82.0712,
+          17.0941
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.070875,
+              17.093875
+            ],
+            [
+              82.07152500000001,
+              17.093875
+            ],
+            [
+              82.07152500000001,
+              17.094325
+            ],
+            [
+              82.070875,
+              17.094325
+            ],
+            [
+              82.070875,
+              17.093875
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "id": "aditya-lm-MANGO_PARK",
+      "properties": {
+        "id": "aditya-MANGO_PARK",
+        "name": "Mango Park Academic Block (ACET)",
+        "code": "MANGO_PARK",
+        "zone": "Aditya University, Surampalem",
+        "building": "academic",
+        "height": 15,
+        "height_source": "architectural_model",
+        "levels": 4,
+        "description": "Aditya College of Engineering & Technology Eco-Campus Wing",
+        "centroid": [
+          82.0705,
+          17.0924
+        ]
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              82.07017499999999,
+              17.092200000000002
+            ],
+            [
+              82.070825,
+              17.092200000000002
+            ],
+            [
+              82.070825,
+              17.0926
+            ],
+            [
+              82.07017499999999,
+              17.0926
+            ],
+            [
+              82.07017499999999,
+              17.092200000000002
             ]
           ]
         ]

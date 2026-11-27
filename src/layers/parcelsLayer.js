@@ -67,7 +67,7 @@ export function highlightParcel(buildingId) {
   const parcel = parcelsDataSource.entities.getById(`parcel-${buildingId}`);
   if (parcel && parcel.polygon) {
     activeHighlightedParcel = parcel;
-    parcel.polygon.material = Cesium.Color.fromCssColorString('#38bdf8').withAlpha(0.22); // glowing cyan highlight fill
+    parcel.polygon.material = Cesium.Color.fromCssColorString('#ffffff').withAlpha(0.22); // translucent white ground lot fill
     parcel.polygon.outlineColor = Cesium.Color.fromCssColorString('#ffffff').withAlpha(0.95);
     parcel.polygon.outlineWidth = 3.0;
   }

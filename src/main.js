@@ -198,11 +198,11 @@ async function startApplication() {
       setTimeout(() => {
         const entities = buildingsResult.dataSource.entities.values;
         const q = selectQuery.toLowerCase();
-        const target = entities.find(e => (e.name && e.name.toLowerCase().includes(q)) || e.id.toLowerCase().includes(q)) || entities[0];
+        const target = entities.find(e => e.polygon && ((e.name && e.name.toLowerCase().includes(q)) || (e.id && e.id.toLowerCase().includes(q)))) || entities[0];
         if (target) {
           selectBuilding(target, true);
         }
-      }, 600);
+      }, 700);
     }
 
     // Smoothly fade out loading overlay
