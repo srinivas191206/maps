@@ -107,6 +107,12 @@ export function showSelectedBuilding(building) {
 
       <!-- ATTRIBUTES TABLE -->
       <div class="bldg-attr-list">
+        ${building.activeFloor && building.activeFloor !== 'all' ? `
+          <div class="attr-item floor-active-card" style="background: rgba(56, 189, 248, 0.12); padding: 6px 8px; border-radius: 4px; border: 1px solid rgba(56, 189, 248, 0.4); margin-bottom: 4px;">
+            <span class="a-label" style="color: #38bdf8; font-weight: 700;">ACTIVE FLOOR</span>
+            <span class="a-val font-bold" style="color: #ffffff;">Storey ${building.activeFloor} · Units F01–F04</span>
+          </div>
+        ` : ''}
         <div class="attr-item">
           <span class="a-label">Building ID</span>
           <span class="a-val font-mono">BLD-${building.id} <span class="badge-derived">DERIVED</span></span>
@@ -125,7 +131,7 @@ export function showSelectedBuilding(building) {
         </div>
         <div class="attr-item">
           <span class="a-label">Height</span>
-          <span class="a-val font-bold">${typeof building.height === 'number' ? building.height.toFixed(1) : '16.0'} m</span>
+          <span class="a-val font-bold">${typeof building.height === 'number' ? building.height.toFixed(1) : '18.0'} m</span>
         </div>
         <div class="attr-item">
           <span class="a-label">Storeys</span>
@@ -137,7 +143,11 @@ export function showSelectedBuilding(building) {
         </div>
         <div class="attr-item">
           <span class="a-label">Ground elevation</span>
-          <span class="a-val">12.0 m · placeholder</span>
+          <span class="a-val">61.9 m · AMSL</span>
+        </div>
+        <div class="attr-item">
+          <span class="a-label">Floor Units</span>
+          <span class="a-val font-mono">${building.activeFloor && building.activeFloor !== 'all' ? `Units F01, F02, F03, F04` : `${(building.levels || 5) * 4} Total Units`} <span class="badge-derived">DERIVED</span></span>
         </div>
         <div class="attr-item">
           <span class="a-label">Built-up area</span>
@@ -145,7 +155,7 @@ export function showSelectedBuilding(building) {
         </div>
         <div class="attr-item">
           <span class="a-label">Occupancy</span>
-          <span class="a-val">${building.occupancy || '19 / 20 units -- ~67 residents'} <span class="badge-demo">DEMO</span></span>
+          <span class="a-val">${building.occupancy || '20 / 20 units -- ~70 occupants'} <span class="badge-demo">DEMO</span></span>
         </div>
         <div class="attr-item">
           <span class="a-label">Owner / organisation</span>

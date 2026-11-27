@@ -95,6 +95,76 @@ export function createBuildingFacadeTexture(options = {}) {
 }
 
 /**
+ * Creates single-storey facade texture with crisp horizontal window rows
+ * prevents vertical texture stretching and matches Image 2 reference.
+ */
+export function createSingleFloorFacadeTexture(options = {}) {
+  const width = options.width || 512;
+  const height = options.height || 128;
+  const windowsCount = options.windowsCount || 8;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext('2d');
+
+  // Base facade wall color (modern architectural charcoal / slate)
+  ctx.fillStyle = '#282c35';
+  ctx.fillRect(0, 0, width, height);
+
+  // Top and bottom crisp white slab border
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, width, 4);
+  ctx.fillRect(0, height - 4, width, 4);
+
+  // Spandrel band beneath windows
+  ctx.fillStyle = '#1e222a';
+  ctx.fillRect(0, height - 16, width, 12);
+
+  const winW = (width / windowsCount) * 0.65;
+  const winMarginX = (width / windowsCount) * 0.35 / 2;
+  const winH = height * 0.62;
+  const winY = height * 0.18;
+
+  for (let w = 0; w < windowsCount; w++) {
+    const winX = w * (width / windowsCount) + winMarginX;
+
+    // Window frame
+    ctx.fillStyle = '#94a3b8';
+    ctx.fillRect(winX - 1.5, winY - 1.5, winW + 3, winH + 3);
+
+    // Dark tinted reflective glass
+    const glassGrad = ctx.createLinearGradient(winX, winY, winX, winY + winH);
+    glassGrad.addColorStop(0, '#0c1117');
+    glassGrad.addColorStop(0.35, '#131b26');
+    glassGrad.addColorStop(0.65, '#0e1622');
+    glassGrad.addColorStop(1, '#080d13');
+
+    ctx.fillStyle = glassGrad;
+    ctx.fillRect(winX, winY, winW, winH);
+
+    // Vertical center mullion
+    ctx.strokeStyle = '#334155';
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    ctx.moveTo(winX + winW / 2, winY);
+    ctx.lineTo(winX + winW / 2, winY + winH);
+    ctx.stroke();
+
+    // Subtle glass glint reflection
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.12)';
+    ctx.beginPath();
+    ctx.moveTo(winX, winY);
+    ctx.lineTo(winX + winW * 0.45, winY);
+    ctx.lineTo(winX, winY + winH * 0.75);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  return canvas.toDataURL('image/png');
+}
+
+/**
  * Creates the schematic wireframe/hatch texture seen in Image 1 & Image 3
  */
 export function createSchematicFacadeTexture() {

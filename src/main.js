@@ -17,7 +17,8 @@ import {
   clearBuildingSelection,
   selectBuilding,
   setBuildingStyle,
-  setBuildingTransparency
+  setBuildingTransparency,
+  setFloorSlice
 } from './layers/buildingsLayer.js';
 import { createParcelsLayer, setParcelsVisibility } from './layers/parcelsLayer.js';
 import { createRoadsLayer, setRoadsVisibility } from './layers/roadsLayer.js';
@@ -33,6 +34,7 @@ import { switchImageryProvider, setImageryVisibility } from './layers/imageryLay
 import { initLayerPanel } from './components/layerPanel.js';
 import { initBuildingPanel, showSelectedBuilding, updateAOIStats } from './components/buildingPanel.js';
 import { initParcelContextPanel, updateParcelContext } from './components/parcelContextPanel.js';
+import { initLevelSelector } from './components/levelSelector.js';
 import { initSearchPanel } from './components/searchPanel.js';
 import { initMapControls } from './components/mapControls.js';
 
@@ -90,6 +92,12 @@ async function startApplication() {
     );
 
     initParcelContextPanel(bottomRightContainer);
+
+    // Initialize Vertical LEVEL Selector (Floors / Slicing)
+    const levelContainer = document.getElementById('level-selector-container');
+    initLevelSelector(levelContainer, (level) => {
+      setFloorSlice(level);
+    });
 
     // 3. Load Unified Geospatial Datasets (Aditya + Kakinada)
     if (loadingText) loadingText.textContent = 'Loading Unified Regional Datasets...';
